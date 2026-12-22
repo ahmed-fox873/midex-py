@@ -1540,29 +1540,36 @@ window.MX_CORE_PY = "# -*- coding: utf-8 -*-\n\"\"\"Midex core — نواة ال
     const same = anch && JSON.stringify(subj) === JSON.stringify(anch);
     const query = anch && !same ? combinedQuery(subj, anch, bbox) : overpassQuery(subj, bbox);
 
-    for (const url of OVERPASS) {
-      try {
-        const res = await timedFetch(url + "?data=" + encodeURIComponent(query), { headers: { Accept: "*/*" } });
-        const text = await res.text();
-        if (!res.ok) { attempts.push(url.split("/")[2] + ": HTTP " + res.status); continue; }
-        if (/^\s*</.test(text)) { attempts.push(url.split("/")[2] + ": ردّ خطأ من الخادم"); continue; }
-        const all = parseOverpass(text);
-        const subject = all.filter((f) => matches(f.tags, subj));
-        const anchor = anch ? (same ? all.slice() : all.filter((f) => matches(f.tags, anch))) : [];
-        const out = { ok: true, subject, anchor, endpoint: url.split("/")[2], attempts,
-          epoch: Math.floor(Date.now() / 1000), sha256: await sha256(text), bytes: text.length };
-        cachePut(key, out);
-        return out;
-      } catch (e) {
-        attempts.push(url.split("/")[2] + ": " + ((e && e.name === "AbortError") ? "انتهى الوقت" : ((e && e.message) || "network")));
-      }
+    /* المصادر الثلاثة تُسأل معًا، وأول ردّ سليم يفوز: التليفون لا ينتظر مصدرًا
+       تعطّل ثم يجرّب الذي بعده، لأن ذلك يجعل الانتظار دقيقة كاملة. */
+    const racers = OVERPASS.map((url) =>
+      timedFetch(url + "?data=" + encodeURIComponent(query), { headers: { Accept: "*/*" } }, 12000)
+        .then(async (res) => {
+          const text = await res.text();
+          if (!res.ok) throw new Error(url.split("/")[2] + ": HTTP " + res.status);
+          if (/^\s*</.test(text)) throw new Error(url.split("/")[2] + ": ردّ خطأ من الخادم");
+          return { url, text };
+        })
+        .catch((e) => { attempts.push(String((e && e.message) || e)); throw e; })
+    );
+    try {
+      const win = await Promise.any(racers);
+      const all = parseOverpass(win.text);
+      const subject = all.filter((f) => matches(f.tags, subj));
+      const anchor = anch ? (same ? all.slice() : all.filter((f) => matches(f.tags, anch))) : [];
+      const out = { ok: true, subject, anchor, endpoint: win.url.split("/")[2], attempts,
+        epoch: Math.floor(Date.now() / 1000), sha256: await sha256(win.text), bytes: win.text.length };
+      cachePut(key, out);
+      return out;
+    } catch (e) {
+      if (!attempts.length) attempts.push("overpass: لا ردّ");
     }
 
     /* الاحتياطي: واجهة OSM الأصلية، لإطار صغير فقط. */
     const area = Math.abs((bbox[2] - bbox[0]) * (bbox[3] - bbox[1]));
     if (area <= 0.02 && typeof DOMParser !== "undefined") {
       try {
-        const res = await timedFetch(OSM_API + bbox.join(","), { headers: { Accept: "*/*" } }, 30000);
+        const res = await timedFetch(OSM_API + bbox.join(","), { headers: { Accept: "*/*" } }, 25000);
         const text = await res.text();
         if (res.ok) {
           const all = parseOSMXml(text);
