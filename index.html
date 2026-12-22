@@ -75,10 +75,14 @@ h1{
   transition:box-shadow .18s ease;
 }
 .askbox:focus-within{box-shadow:0 0 0 3px rgba(166,65,27,.12),0 8px 24px -16px rgba(17,19,21,.3)}
-.askbox input{
+/* الحقل يتمدّد سطرًا ثانيًا بدل أن يقطع الطلب: الطلب كاملًا هو ما يقول
+   للزائر ماذا يكتب، ونصف جملة لا يقول شيئًا. */
+.askbox input,.askbox textarea{
   flex:1;border:0;outline:none;background:none;font:inherit;font-size:16px;padding:13px 12px;min-width:0;
+  resize:none;line-height:1.45;overflow-y:auto;max-height:6.4em;
 }
-.askbox input::placeholder{color:var(--faint)}
+.askbox textarea{flex:0 0 auto;width:100%}
+.askbox input::placeholder,.askbox textarea::placeholder{color:var(--faint)}
 .go{
   display:inline-flex;align-items:center;gap:8px;background:var(--ink);color:var(--paper);
   padding:11px 16px;border-radius:var(--r);font-size:14px;font-weight:500;white-space:nowrap;
@@ -224,7 +228,7 @@ body[data-view="result"] .result{display:block}
   .askbox{padding:3px;flex-direction:column;align-items:stretch;gap:7px}
   .go{justify-content:center}
   .go span{display:inline}
-  .askbox input{font-size:15px;padding:11px 10px}
+  .askbox input,.askbox textarea{font-size:15px;padding:11px 10px}
   .go{padding:10px 12px}
   .figures{padding-top:18px;gap:4px 0}
   .fig{padding-inline-end:22px;padding-bottom:8px}
@@ -294,7 +298,7 @@ body[data-view="result"] .start h1{font-size:15px;font-weight:400;color:var(--mu
     <h1 id="h1" data-i18n="h1">اكتب تحليلًا مكانيًا، وخُذ الكود الذي جُرِّب قبل أن تراه.</h1>
 
     <form class="askbox" id="askform" autocomplete="off">
-      <input id="ask" name="q" type="text" data-i18n-ph="placeholder" placeholder="عدد الصيدليات داخل 400 متر من كل مدرسة في المعادي" aria-label="التحليل المطلوب">
+      <textarea id="ask" name="q" rows="1" data-i18n-ph="placeholder" placeholder="عدد الصيدليات داخل 400 متر من كل مدرسة في المعادي" aria-label="التحليل المطلوب"></textarea>
       <button class="go" id="go" type="submit">
         <span data-i18n="go">أنشئ</span>
         <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h11M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -763,6 +767,15 @@ body[data-view="result"] .start h1{font-size:15px;font-weight:400;color:var(--mu
     setState("bad", t("failTitle"), "", [], true);
   }
 
+  function growAsk() {
+    const el = $("ask");
+    if (!el || el.tagName !== "TEXTAREA") return;
+    el.style.height = "auto";
+    const max = 6.4 * parseFloat(getComputedStyle(el).fontSize);
+    /* هامش صغير: آخر سطر يحتاج مكانه كاملًا، والقصّ عند الحرف أسوأ من سطر زائد */
+    el.style.height = Math.min(el.scrollHeight + 8, max) + "px";
+  }
+
   function setExampleField() {
     const ex = window.__mxExample;
     if (!ex) return;
@@ -771,6 +784,7 @@ body[data-view="result"] .start h1{font-size:15px;font-weight:400;color:var(--mu
     const cur = ($("ask").value || "").trim();
     if (cur && !known.includes(cur)) return; /* المستخدم كتب طلبه: لا نلمسه */
     $("ask").value = by[lang] || ex.request || "";
+    growAsk();
   }
 
   function scriptFor(r) {
@@ -909,6 +923,10 @@ body[data-view="result"] .start h1{font-size:15px;font-weight:400;color:var(--mu
   }
 
   $("askform").addEventListener("submit", (e) => { e.preventDefault(); ask($("ask").value); });
+  $("ask").addEventListener("input", growAsk);
+  $("ask").addEventListener("keydown", (e) => {
+    if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); ask($("ask").value); }
+  });
   document.querySelectorAll(".ex").forEach((b) => b.addEventListener("click", () => {
     $("ask").value = b.dataset.q;
     ask(b.dataset.q);
@@ -935,6 +953,9 @@ body[data-view="result"] .start h1{font-size:15px;font-weight:400;color:var(--mu
   $("dlCsv").addEventListener("click", () => last && last.csv_text && download("result.csv", last.csv_text, "text/csv"));
 
   applyLang(lang);
+  growAsk();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(growAsk);
+  window.addEventListener("resize", growAsk);
 
   const params = new URLSearchParams(location.search);
   const q0 = params.get("q");
