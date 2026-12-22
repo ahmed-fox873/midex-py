@@ -1694,7 +1694,7 @@ window.MX_CORE_PY = "# -*- coding: utf-8 -*-\n\"\"\"Midex core — نواة ال
     }).filter(Boolean);
     return {
       figures: [
-        F(A.length, "مرجع", "anchors"),
+        F(A.length, spec.anchor.ar1, spec.anchor.en1),
         F(B.length, spec.subject.ar1, spec.subject.en1),
         F(dists.length ? Math.round(Math.min.apply(null, dists)) : null, "أقرب مسافة (م)", "closest (m)"),
         F(dists.length ? Math.round(Math.max.apply(null, dists)) : null, "أبعد «أقرب» (م)", "farthest nearest (m)"),
@@ -1727,7 +1727,7 @@ window.MX_CORE_PY = "# -*- coding: utf-8 -*-\n\"\"\"Midex core — نواة ال
       .concat(A.map((a) => ({ type: "Feature", geometry: { type: "Polygon", coordinates: [circle(a.lat, a.lon, R0, 64)] }, properties: { layer: "buffer", radius_m: R0 } })));
     const zero = c1.filter((v) => v === 0).length;
     return {
-      figures: [F(A.length, "مرجع", "anchors"), F(B.length, spec.subject.ar1, spec.subject.en1),
+      figures: [F(A.length, spec.anchor.ar1, spec.anchor.en1), F(B.length, spec.subject.ar1, spec.subject.en1),
         F(sum, "زوج داخل " + R0 + " م", "pairs within " + R0 + " m"),
         F(A.length ? r1(sum / A.length) : 0, spec.subject.ar1 + " لكل " + spec.anchor.ar1, spec.subject.en1 + " per " + spec.anchor.en1),
         F(zero, "بلا أي " + spec.subject.ar1, "with no " + spec.subject.en1)],
@@ -1755,7 +1755,7 @@ window.MX_CORE_PY = "# -*- coding: utf-8 -*-\n\"\"\"Midex core — نواة ال
       .concat(B.map((b) => ({ type: "Feature", geometry: { type: "Point", coordinates: [b.lon, b.lat] }, properties: { layer: "subject", label: b.tags.name || spec.subject.en1 } })));
     return {
       figures: [F(pct + "%", "من " + spec.anchor.ar1 + " داخل " + R0 + " م من " + spec.subject.ar1, "of " + spec.anchor.en1 + " within " + R0 + " m of a " + spec.subject.en1),
-        F(yes, "مغطّى", "covered"), F(A.length - yes, "غير مغطّى", "uncovered"), F(A.length, "مرجع", "anchors")],
+        F(yes, "مغطّى", "covered"), F(A.length - yes, "غير مغطّى", "uncovered"), F(A.length, spec.anchor.ar1, spec.anchor.en1)],
       rows, geo: { type: "FeatureCollection", features },
       legend: [{ kind: "point", color: "#111315", ar: "مغطّى", en: "covered" }, { kind: "point", color: "#A6411B", ar: "غير مغطّى", en: "uncovered" },
                { kind: "point", color: "#1F5A5E", ar: spec.subject.ar1, en: spec.subject.en1 }],
@@ -2742,24 +2742,40 @@ if __name__ == "__main__":
     }
 
     /* الإحداثيات: خطوط طول وعرض مع تسميات على الحواف */
-    const step = niceStep(Math.max(spanX, spanY) / 5) / mPerDegLon;
     ctx.font = "500 15px ui-monospace, SFMono-Regular, Menlo, monospace";
     ctx.fillStyle = "rgba(17,19,21,.62)";
     ctx.strokeStyle = "rgba(17,19,21,.16)";
     ctx.lineWidth = 1;
     const lat0 = Math.min(bbox[1], bbox[3]), lat1 = Math.max(bbox[1], bbox[3]);
     const lon0 = Math.min(bbox[0], bbox[2]), lon1 = Math.max(bbox[0], bbox[2]);
+    /* خطوات الإحداثيات بحسب وحدات البكسل: التسميات لا تتراكم فوق بعضها. */
+    const lonSpanDeg = Math.max(1e-9, lon1 - lon0), latSpanDeg = Math.max(1e-9, lat1 - lat0);
+    let step = 0.0005;
+    while ((step * frame.w) / lonSpanDeg < 120) step *= 2;
+    let latStep = 0.0005;
+    while ((latStep * frame.h) / latSpanDeg < 64) latStep *= 2;
+    const lonLabels = [];
     for (let lon = Math.ceil(lon0 / step) * step; lon <= lon1; lon += step) {
       const X = px(lon); if (X < frame.x + 8 || X > frame.x + frame.w - 8) continue;
       ctx.beginPath(); ctx.moveTo(X, frame.y); ctx.lineTo(X, frame.y + frame.h); ctx.stroke();
-      ctx.textAlign = "center";
-      ctx.fillText(lon.toFixed(3) + "°", X, frame.y + frame.h + 20);
+      lonLabels.push([X, lon.toFixed(3) + "°"]);
     }
-    for (let lat = Math.ceil(lat0 / step) * step; lat <= lat1; lat += step) {
+    for (let lat = Math.ceil(lat0 / latStep) * latStep; lat <= lat1; lat += latStep) {
       const Y = py(lat); if (Y < frame.y + 8 || Y > frame.y + frame.h - 8) continue;
       ctx.beginPath(); ctx.moveTo(frame.x, Y); ctx.lineTo(frame.x + frame.w, Y); ctx.stroke();
       ctx.textAlign = "left";
       ctx.fillText(lat.toFixed(3) + "°", frame.x + 6, Y - 5);
+    }
+    ctx.restore();
+
+    /* تسميات خطوط الطول خارج الإطار، أسفله: نصف خطوط الطول ليس إحداثيات. */
+    ctx.save();
+    ctx.font = "500 15px ui-monospace, SFMono-Regular, Menlo, monospace";
+    ctx.fillStyle = "rgba(17,19,21,.62)";
+    ctx.textAlign = "center";
+    for (const [X, label] of lonLabels) {
+      ctx.fillText(label, X, frame.y + frame.h + 22);
+      ctx.beginPath(); ctx.moveTo(X, frame.y + frame.h); ctx.lineTo(X, frame.y + frame.h + 5); ctx.strokeStyle = "rgba(17,19,21,.35)"; ctx.lineWidth = 1; ctx.stroke();
     }
     ctx.restore();
 
@@ -2854,18 +2870,19 @@ if __name__ == "__main__":
 
     /* التحقّق والمصدر */
     ctx.font = "400 " + Math.round(W * 0.0082) + "px 'IBM Plex Sans Arabic', ui-sans-serif, system-ui, sans-serif";
+    ctx.textAlign = "left";
     ctx.fillStyle = "#2E6B4F";
     const v = result.verify || {};
     const vline = lang === "ar"
       ? "مُتحقَّق: حُسب مرتين بطريقتين مستقلتين، " + (v.exact ? "وتطابقا" : "والفرق " + v.max_diff + " " + v.unit)
       : "Verified: computed twice by independent methods, " + (v.exact ? "and they agree" : "difference " + v.max_diff + " " + v.unit);
-    ctx.fillText(vline, tx, H - M - 34);
+    ctx.fillText(vline, M, H - M - 34);
     ctx.fillStyle = "#6F6B62";
     const src = result.source || {};
     const sline = (src.name || "") + (src.epoch ? " · " + (opts.dateLine || "") : "") + (src.sha256 ? " · " + src.sha256.slice(0, 12) : "");
-    ctx.fillText(sline, tx, H - M - 14);
-    ctx.textAlign = rtl ? "left" : "right";
-    ctx.fillText(bm.credit || "", rtl ? M : W - M, H - M - 14);
+    ctx.fillText(sline, M, H - M - 14);
+    ctx.textAlign = "right";
+    ctx.fillText(bm.credit || "", W - M, H - M - 14);
 
     return cv;
   }
@@ -3293,7 +3310,7 @@ if __name__ == "__main__":
     const old = btn.textContent;
     btn.disabled = true; btn.textContent = t("exporting");
     try {
-      const res = Object.assign({}, state.result, { familyLabel: MX.META[state.spec.family] });
+      const res = Object.assign({}, state.result, { familyLabel: MX.META[state.spec.family], source: state.sources.subject || {} });
       const cv = await MX.exporter.compose({ result: res, basemap: base, lang, dateLine: stamp(state.sources.subject && state.sources.subject.epoch) });
       if (kind === "png") {
         const blob = await new Promise((r) => cv.toBlob(r, "image/png"));
