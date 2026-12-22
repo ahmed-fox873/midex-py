@@ -423,6 +423,7 @@ body[data-view="result"] .start h1{font-size:15px;font-weight:400;color:var(--mu
       mismatchTitle: "الحساب المستقل خالف السكربت.",
       impossibleTitle: "هذا الطلب خارج ما تنفّذه الأداة اليوم.",
       legendTitle: "المفتاح",
+      legendLine: "خط إلى أقرب معلم: مسافة مستقيمة، لا مسار سير",
       layersBuffer: "نطاق",
       mapFail: "تعذّر تحميل الخريطة. الأرقام أعلاه من التشغيل نفسه.",
       codeLines: (n) => `${n} سطرًا`,
@@ -468,6 +469,7 @@ body[data-view="result"] .start h1{font-size:15px;font-weight:400;color:var(--mu
       mismatchTitle: "The independent recomputation disagreed with the script.",
       impossibleTitle: "This request is outside what the tool does today.",
       legendTitle: "Legend",
+      legendLine: "Line to the nearest feature: straight-line distance, not a route",
       layersBuffer: "Buffer",
       mapFail: "The map could not load. The figures above still come from the run.",
       codeLines: (n) => `${n} lines`,
@@ -860,6 +862,10 @@ body[data-view="result"] .start h1{font-size:15px;font-weight:400;color:var(--mu
         entries.push('<div><i style="background:#111315"></i>' + esc(anchorLabel) + "<b>" + anchorN + "</b></div>");
       }
       entries.push('<div><i style="background:#1F5A5E"></i>' + esc(subjectLabel) + "<b>" + subjectN + "</b></div>");
+      if (fam === "nearest") {
+        entries.push('<div><i style="background:#3388ff;width:16px;height:3px;border-radius:0"></i>' +
+          t("legendLine") + "</div>");
+      }
       if (fam === "count_within" && r.spec && r.spec.radius_m) {
         entries.push('<div><i style="background:rgba(166,65,27,.18);border:1px solid #A6411B"></i>' +
           t("layersBuffer") + " " + r.spec.radius_m + (lang === "ar" ? " م" : " m") + "<b>" + anchorN + "</b></div>");
