@@ -1,0 +1,17 @@
+{
+  // Deploy with: npx wrangler deploy
+  // The client secret is NOT in this file. Set it in the dashboard as an encrypted Secret.
+  "name": "midex-cdse",
+  "main": "midex-cdse-worker.js",
+  "compatibility_date": "2026-12-01",
+  "observability": { "enabled": true },
+  // Optional: a KV namespace for the monthly Copernicus request counter.
+  // Create it in the dashboard, then paste its id here. Without it the Worker
+  // skips the counter and relies on the cache alone.
+  // "kv_namespaces": [{ "binding": "BUDGET", "id": "<namespace id>" }],
+  "vars": {
+    "CDSE_CLIENT_ID": "sh-9b308099-de84-4374-b3c4-6e2476a8c94f",
+    "ALLOWED_ORIGINS": "https://ahmed-fox873.github.io",
+    "MAX_MONTHLY": "8000"
+  }
+}
