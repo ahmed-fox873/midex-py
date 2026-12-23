@@ -14,7 +14,7 @@ never reaches the browser, the repository or the page.
 | `midex-cdse-worker.js` | the Worker |
 | `wrangler.jsonc` | deploy config, name and public variables. No secret in here |
 | `places.json` | the fixed list of places: 27 Egyptian governorates, bbox and Arabic name |
-| `wtest.mjs` | 32 checks that run under Node with a stubbed Cloudflare runtime |
+| `wtest.mjs` | 35 checks that run under Node with a stubbed Cloudflare runtime |
 
 ## Deploy, without pasting code into a phone
 
@@ -25,7 +25,7 @@ never reaches the browser, the repository or the page.
    - `CDSE_CLIENT_ID` as a plain variable (already in `wrangler.jsonc`)
    - `CDSE_SECRET` as an encrypted **Secret**, typed straight into Cloudflare
    - `ALLOWED_ORIGINS` = `https://ahmed-fox873.github.io`
-   - `MAX_MONTHLY` = `8000`
+   - `MAX_MONTHLY` = `8000` (request cap) and `MAX_PU` = `9000` (processing-unit cap)
 4. Optional but recommended: create a KV namespace, bind it as `BUDGET`, and put its
    id in `wrangler.jsonc`. That is what stops the month at 8,000 Copernicus requests
    instead of dying at 10,001 with an opaque error.
@@ -79,6 +79,11 @@ Worker requests a day, so Copernicus is the limit, not the proxy.
 - The access token is held in the isolate and refreshed five minutes before it
   expires. Token requests are rate limited at 300 a minute; without this, a burst of
   visitors produces 429s.
+- **Processing units are measured, not guessed.** Sentinel Hub returns what a request
+  cost in the `X-ProcessingUnits-Spent` response header, and this Worker reads it,
+  returns it as `x-processing-units` (and as `processingUnits` in the stats JSON), and
+  adds it to the monthly KV total. So the first real call answers "how much does one
+  governorate-month cost" with a number instead of an estimate.
 - The client cannot send an evalscript, a collection or a mosaicking order. All of
   that is fixed here, which is what stops a visitor turning this into a general
   Copernicus proxy.
@@ -103,9 +108,11 @@ Statistical API refuses it.
 
 Verified: the request bodies, the auth header, the cache key and hit behaviour, the
 five validation refusals, the CORS rule, the quota guard, the preflight, the
-governorate geometry and the coarsened statistics grid. 32 checks, `node wtest.mjs`.
+governorate geometry, the coarsened statistics grid and the processing-unit
+passthrough. 35 checks, `node wtest.mjs`.
 
-Not verified yet: a real Copernicus response, the processing units one request
-actually costs, and the PNG alpha as rendered by the platform. The documentation says
+Not verified yet: a real Copernicus response and the PNG alpha as rendered by the
+platform. The processing-unit cost is now readable from the first response instead of
+assumed. The documentation says
 the fourth band becomes transparency; nobody has looked at a real image yet. The first
 deployed call settles all three, and if it disagrees with this file, this file is wrong.

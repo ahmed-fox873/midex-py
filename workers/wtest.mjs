@@ -21,15 +21,15 @@ globalThis.fetch = async (url, init = {}) => {
     return new Response(JSON.stringify({ access_token: "TOKEN" + tokenCalls, expires_in: 3600 }), { status: 200, headers: { "content-type": "application/json" } });
   }
   if (String(url).includes("/process/v1")) {
-    return new Response(new Uint8Array([137, 80, 78, 71]), { status: 200, headers: { "content-type": "image/png" } });
+    return new Response(new Uint8Array([137, 80, 78, 71]), { status: 200, headers: { "content-type": "image/png", "x-processingunits-spent": "0.3333" } });
   }
   if (String(url).includes("/statistics/v1")) {
-    return new Response(JSON.stringify({ data: [{ outputs: { ndvi: { bands: { B0: { stats: { min: 0.02, max: 0.91, mean: 0.63, stDev: 0.14, sampleCount: 24000, noDataCount: 1000, percentiles: { "50.0": 0.66 } } } } } } }] }), { status: 200, headers: { "content-type": "application/json" } });
+    return new Response(JSON.stringify({ data: [{ outputs: { ndvi: { bands: { B0: { stats: { min: 0.02, max: 0.91, mean: 0.63, stDev: 0.14, sampleCount: 24000, noDataCount: 1000, percentiles: { "50.0": 0.66 } } } } } } }] }), { status: 200, headers: { "content-type": "application/json", "x-processingunits-spent": "0.25" } });
   }
   throw new Error("unexpected fetch " + url);
 };
 
-const mod = await import("/workspace/midex-cdse/midex-cdse-worker.js");
+const mod = await import("./midex-cdse-worker.js");
 const handler = mod.default.fetch;
 
 const env = { CDSE_CLIENT_ID: "sh-test", CDSE_SECRET: "not-a-real-secret", ALLOWED_ORIGINS: "https://ahmed-fox873.github.io", MAX_MONTHLY: "8000" };
@@ -108,6 +108,13 @@ check("dims: cairo", JSON.stringify(mod.dims([31.22,29.748,31.909,30.321],512)) 
 
 r = await handler(new Request("https://w.example/v1/ndvi", { method: "OPTIONS", headers: { Origin: "https://ahmed-fox873.github.io" } }), env, ctx);
 check("preflight 204", r.status === 204);
+
+const puImg = await handler(req("/v1/ndvi?bbox=30.1,30.1,30.2,30.2&month=2024-02&size=256"), env, ctx);
+check("image carries its PU cost", puImg.headers.get("x-processing-units") === "0.3333", "got " + puImg.headers.get("x-processing-units"));
+const puStats = await handler(req("/v1/ndvi-stats?bbox=30.1,30.1,30.2,30.2&month=2024-02&size=256"), env, ctx);
+const puJson = await puStats.json();
+check("stats carry processingUnits", puJson.processingUnits === 0.25, "got " + puJson.processingUnits);
+check("stats header carries PU cost", puStats.headers.get("x-processing-units") === "0.25");
 
 console.log("PASS " + ok.length);
 ok.forEach(n => console.log("  ok  " + n));

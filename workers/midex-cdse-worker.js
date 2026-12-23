@@ -164,16 +164,29 @@ export function cacheKey(kind, q) {
 
 async function budgetLeft(env) {
   if (!env.BUDGET) return true; // no KV bound: skip the counter rather than fail
-  const key = "cdse:" + new Date().toISOString().slice(0, 7);
-  const used = parseInt((await env.BUDGET.get(key)) || "0", 10);
-  return used < parseInt(env.MAX_MONTHLY || "8000", 10);
+  const m = new Date().toISOString().slice(0, 7);
+  const used = parseInt((await env.BUDGET.get("cdse:" + m)) || "0", 10);
+  const pu = parseFloat((await env.BUDGET.get("pu:" + m)) || "0");
+  return used < parseInt(env.MAX_MONTHLY || "8000", 10) && pu < parseInt(env.MAX_PU || "9000", 10);
 }
 
-async function budgetSpend(env) {
+async function budgetSpend(env, pu) {
   if (!env.BUDGET) return;
-  const key = "cdse:" + new Date().toISOString().slice(0, 7);
-  const used = parseInt((await env.BUDGET.get(key)) || "0", 10);
-  await env.BUDGET.put(key, String(used + 1), { expirationTtl: 40 * 24 * 3600 });
+  const m = new Date().toISOString().slice(0, 7);
+  const used = parseInt((await env.BUDGET.get("cdse:" + m)) || "0", 10);
+  await env.BUDGET.put("cdse:" + m, String(used + 1), { expirationTtl: 40 * 24 * 3600 });
+  if (pu > 0) {
+    const spent = parseFloat((await env.BUDGET.get("pu:" + m)) || "0");
+    await env.BUDGET.put("pu:" + m, String(spent + pu), { expirationTtl: 40 * 24 * 3600 });
+  }
+}
+
+// Sentinel Hub reports what a request cost in this header. Reading it is how the
+// free quota stops being a guess: the first real call tells us the real number.
+export function puSpent(upstream) {
+  const raw = upstream.headers.get("x-processingunits-spent") || upstream.headers.get("X-ProcessingUnits-Spent");
+  const v = parseFloat(raw);
+  return Number.isFinite(v) ? v : 0;
 }
 
 function corsHeaders(env, request) {
@@ -233,7 +246,8 @@ export default {
       headers: { "content-type": "application/json", authorization: "Bearer " + token, accept: isStats ? "application/json" : "image/png" },
       body: JSON.stringify(isStats ? statsBody(q) : processBody(q)),
     });
-    await budgetSpend(env);
+    const pu = puSpent(upstream);
+    await budgetSpend(env, pu);
 
     if (!upstream.ok) {
       const t = await upstream.text();
@@ -259,13 +273,14 @@ export default {
         noDataPixels: nodata,
         coverage: valid + nodata > 0 ? valid / (valid + nodata) : 0,
         pixelMetres: pixelMetres(q.bbox, dm.width, dm.height),
+        processingUnits: pu,
       };
-      return new Response(JSON.stringify(out), { status: 200, headers: { ...cors, "content-type": "application/json", "cache-control": cacheable ? "public, max-age=86400" : "no-store" } });
+      return new Response(JSON.stringify(out), { status: 200, headers: { ...cors, "content-type": "application/json", "cache-control": cacheable ? "public, max-age=86400" : "no-store", "x-processing-units": String(pu) } });
     }
 
     const body = await upstream.arrayBuffer();
     const dm = dims(q.bbox, q.size);
-    const headers = { ...cors, "content-type": "image/png", "cache-control": cacheable ? "public, max-age=2592000" : "public, max-age=3600", "x-cache": "MISS", "x-pixel-metres": String(pixelMetres(q.bbox, dm.width, dm.height)) };
+    const headers = { ...cors, "content-type": "image/png", "cache-control": cacheable ? "public, max-age=2592000" : "public, max-age=3600", "x-cache": "MISS", "x-processing-units": String(pu), "x-pixel-metres": String(pixelMetres(q.bbox, dm.width, dm.height)) };
     const res = new Response(body, { status: 200, headers });
     if (cache && cacheable) ctx.waitUntil(cache.put(key, new Response(body, { headers: { "content-type": "image/png", "cache-control": "public, max-age=2592000" } })));
     return res;
