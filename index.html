@@ -988,6 +988,28 @@ main > section { pointer-events: auto; }
 /* سطر البناء يُخفى عند ثلث الشاشة ويظهر عند السحب للأعلى: عند الثلث كان يُقطع */
 .drawer[data-state="third"] .buildline { display: none; }
 
+/* ---------- محرّر التخطيط: الورقة نفسها، وكل عنصر عليها مستطيل ---------- */
+.laytools { display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; }
+.laychips { display: flex; flex-wrap: wrap; gap: 6px; }
+.laychip { min-height: 44px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--line); background: #fff; font: inherit; font-size: 14px; color: #111315; }
+.laychip[aria-selected="true"] { background: #111315; color: #fff; border-color: #111315; }
+.laychip.off { opacity: .45; text-decoration: line-through; }
+.laytext { display: flex; gap: 6px; }
+.laytext input { flex: 1 1 auto; min-height: 44px; font: inherit; font-size: 15px; padding: 0 10px; border: 1px solid var(--line); border-radius: 10px; background: #fff; }
+.laytext input:disabled { background: #F4F2ED; color: #8A857C; }
+.laybar { display: flex; flex-wrap: wrap; gap: 6px; }
+.sheetpad { position: relative; width: 100%; background: #fff; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; touch-action: none; }
+.sheetpad canvas { display: block; width: 100%; height: auto; }
+.layboxes { position: absolute; inset: 0; }
+.laybox { position: absolute; border: 1.5px dashed rgba(31,78,121,.5); border-radius: 3px; touch-action: none; }
+.laybox[aria-selected="true"] { border: 2px solid #D5006D; background: rgba(213,0,109,.06); z-index: 3; }
+.laybox .rs { position: absolute; inset-inline-end: -16px; bottom: -16px; width: 44px; height: 44px; border-radius: 50%; background: rgba(255,255,255,.9); border: 2px solid #D5006D; touch-action: none; }
+.laybox .rs::after { content: ""; position: absolute; inset: 14px; border-inline-end: 2px solid #D5006D; border-bottom: 2px solid #D5006D; }
+
+.guide { position: absolute; background: #D5006D; opacity: .45; pointer-events: none; z-index: 4; }
+#guideX { top: 0; bottom: 0; width: 1px; }
+#guideY { left: 0; right: 0; height: 1px; }
+
 </style>
 </head>
 <body>
@@ -1095,18 +1117,25 @@ main > section { pointer-events: auto; }
     </div>
 
     <div class="view" data-view="layout" hidden>
-      <p class="layoutnote">اسحب سهم الشمال ومقياس الرسم داخل الإطار. الموضع يُحفظ ويُطبَع على الورقة عند التصدير.</p>
-      <div class="layoutpad" id="layoutpad">
-        <div id="layoutmap" aria-hidden="true"></div>
-        <span class="padlabel">إطار الخريطة</span>
-        <div class="chip" id="chipNorth" data-el="north" role="button" tabindex="0">ش</div>
-        <div class="chip" id="chipScale" data-el="scale" role="button" tabindex="0">مقياس</div>
+      <div class="sheetpad" id="sheetpad">
+        <canvas id="sheetcv"></canvas>
+        <div class="layboxes" id="layboxes"></div>
+        <div class="guide" id="guideX" hidden></div>
+        <div class="guide" id="guideY" hidden></div>
       </div>
-      <div class="layoutbar">
-        <span id="layoutInfo"></span>
-        <button class="btn small" id="layoutReset" type="button">أعد الموضع</button>
-        <button class="btn small primary" id="layoutApply" type="button">أعد رسم الورقة</button>
+      <div class="laytools">
+        <div class="laychips" id="laychips"></div>
+        <div class="laytext" id="laytextwrap">
+          <input id="layText" type="text" autocomplete="off">
+          <button class="btn small primary" id="layTextApply" type="button">اكتب</button>
+        </div>
+        <div class="laybar">
+          <button class="btn small" id="layHide" type="button">أخفِ</button>
+          <button class="btn small" id="layResetOne" type="button">أعد موضعه</button>
+          <button class="btn small" id="layResetAll" type="button">أعد الورقة</button>
+        </div>
       </div>
+      <p class="layoutnote" id="layoutInfo"></p>
     </div>
 
     <div class="view" data-view="code" hidden>
@@ -1145,8 +1174,8 @@ main > section { pointer-events: auto; }
 //# sourceMappingURL=leaflet.js.map
 
 </script>
-<script>window.MX_BUILD = "build 2026-12-23 19:10 UTC \u00b7 content 29dcc27c";
-window.MX_BUILD_STAMP = "v29dcc27c";
+<script>window.MX_BUILD = "build 2026-12-23 19:56 UTC \u00b7 content 7c8dd607";
+window.MX_BUILD_STAMP = "v7c8dd607";
 window.MX_CORE_PY = "# -*- coding: utf-8 -*-\n\"\"\"Midex core — نواة التحليل. بايثون 3، مكتبة قياسية فقط، بلا اعتماديات.\n\nنفس هذه الدوال تُشغَّل في متصفح الصفحة (JavaScript) وفي ArcGIS Pro وQGIS،\nوالأرقام يجب أن تتطابق. كل دالة تعيد قاموسًا فيه rows وfigures وcheck.\n\"\"\"\nimport math\n\nR_EARTH = 6371008.8\n\n\ndef hav(lat1, lon1, lat2, lon2):\n    \"\"\"المسافة الكروية بين نقطتين بالمتر.\"\"\"\n    p1, p2 = math.radians(lat1), math.radians(lat2)\n    dp = p2 - p1\n    dl = math.radians(lon2 - lon1)\n    a = math.sin(dp / 2) ** 2 + math.cos(p1) * math.cos(p2) * math.sin(dl / 2) ** 2\n    return 2 * R_EARTH * math.asin(min(1.0, math.sqrt(a)))\n\n\ndef aeqd(lat0, lon0):\n    \"\"\"إسقاط أزيموثي متساوي المسافة حول نقطة: متر مستوٍ.\"\"\"\n    p1, l0 = math.radians(lat0), math.radians(lon0)\n    s1, c1 = math.sin(p1), math.cos(p1)\n\n    def project(lat, lon):\n        p, l = math.radians(lat), math.radians(lon)\n        cosc = max(-1.0, min(1.0, s1 * math.sin(p) + c1 * math.cos(p) * math.cos(l - l0)))\n        c = math.acos(cosc)\n        k = 1.0 if c < 1e-12 else c / math.sin(c)\n        return (R_EARTH * k * math.cos(p) * math.sin(l - l0),\n                R_EARTH * k * (c1 * math.sin(p) - s1 * math.cos(p) * math.cos(l - l0)))\n    return project\n\n\ndef inv_aeqd(lat0, lon0, x, y):\n    p1, l0 = math.radians(lat0), math.radians(lon0)\n    rho = math.hypot(x, y)\n    if rho < 1e-9:\n        return lat0, lon0\n    c = rho / R_EARTH\n    p = math.asin(math.cos(c) * math.sin(p1) + (y * math.sin(c) * math.cos(p1)) / rho)\n    l = l0 + math.atan2(x * math.sin(c), rho * math.cos(c) * math.cos(p1) - y * math.sin(c) * math.sin(p1))\n    return math.degrees(p), math.degrees(l)\n\n\ndef dest(lat, lon, brg_deg, dist):\n    \"\"\"نقطة على مسافة واتجاه معلومين.\"\"\"\n    d, b = dist / R_EARTH, math.radians(brg_deg)\n    p1, l1 = math.radians(lat), math.radians(lon)\n    p2 = math.asin(math.sin(p1) * math.cos(d) + math.cos(p1) * math.sin(d) * math.cos(b))\n    l2 = l1 + math.atan2(math.sin(b) * math.sin(d) * math.cos(p1), math.cos(d) - math.sin(p1) * math.sin(p2))\n    return math.degrees(p2), math.degrees(l2)\n\n\ndef bearing(lat1, lon1, lat2, lon2):\n    p1, p2 = math.radians(lat1), math.radians(lat2)\n    dl = math.radians(lon2 - lon1)\n    y = math.sin(dl) * math.cos(p2)\n    x = math.cos(p1) * math.sin(p2) - math.sin(p1) * math.cos(p2) * math.cos(dl)\n    return (math.degrees(math.atan2(y, x)) + 360) % 360\n\n\ndef ring_area(ring):\n    \"\"\"مساحة حلقة على كرة، متر مربع. ring = [(lon, lat), ...]\"\"\"\n    if not ring or len(ring) < 3:\n        return 0.0\n    total = 0.0\n    for i in range(len(ring)):\n        a, b = ring[i], ring[(i + 1) % len(ring)]\n        total += math.radians(b[0] - a[0]) * (2 + math.sin(math.radians(a[1])) + math.sin(math.radians(b[1])))\n    return abs(total * R_EARTH * R_EARTH / 2)\n\n\ndef circle(lat, lon, r, n=64):\n    \"\"\"دائرة جيوديسية حول نقطة.\"\"\"\n    out = []\n    for i in range(n):\n        lat2, lon2 = dest(lat, lon, i * 360.0 / n, r)\n        out.append((lon2, lat2))\n    return out\n\n\ndef hull(points):\n    \"\"\"المحيط المحدب لسلسلة أندرو الرتيبة. points = [(x, y)]\"\"\"\n    pts = sorted(set(points))\n    if len(pts) < 3:\n        return pts\n\n    def cross(o, a, b):\n        return (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0])\n\n    lower = []\n    for q in pts:\n        while len(lower) >= 2 and cross(lower[-2], lower[-1], q) <= 0:\n            lower.pop()\n        lower.append(q)\n    upper = []\n    for q in reversed(pts):\n        while len(upper) >= 2 and cross(upper[-2], upper[-1], q) <= 0:\n            upper.pop()\n        upper.append(q)\n    return lower[:-1] + upper[:-1]\n\n\ndef _planar_area(ring):\n    s = 0.0\n    for i in range(len(ring)):\n        a, b = ring[i], ring[(i + 1) % len(ring)]\n        s += a[0] * b[1] - b[0] * a[1]\n    return abs(s / 2)\n\n\ndef _centroid(pts):\n    lat = sum(p[\"lat\"] for p in pts) / len(pts)\n    lon = sum(p[\"lon\"] for p in pts) / len(pts)\n    return lat, lon\n\n\ndef _frame(p):\n    w, s, e, n = p[\"bbox\"]\n    return w, s, e, n\n\n\ndef _grid(p, pts):\n    w, s, e, n = _frame(p)\n    cell = p[\"cell_m\"]\n    project = aeqd(s, w)\n    xe, yn = project(n, e)\n    cols = max(1, int(math.ceil(xe / cell)))\n    rows = max(1, int(math.ceil(yn / cell)))\n\n    def cell_of(pt):\n        x, y = project(pt[\"lat\"], pt[\"lon\"])\n        return int(math.floor(x / cell)), int(math.floor(y / cell))\n\n    return dict(cell=cell, cols=cols, rows=rows, project=project, cell_of=cell_of,\n                origin=(s, w), centre=lambda i, j: inv_aeqd(s, w, (i + 0.5) * cell, (j + 0.5) * cell))\n\n\n# ------------------------------- العائلات -------------------------------\ndef run_nearest(anchors, subjects, p):\n    rows = []\n    dists = []\n    for a in anchors:\n        best, bi = float(\"inf\"), None\n        for j, b in enumerate(subjects):\n            d = hav(a[\"lat\"], a[\"lon\"], b[\"lat\"], b[\"lon\"])\n            if d < best:\n                best, bi = d, j\n        b = subjects[bi] if bi is not None else None\n        dists.append(best)\n        rows.append(dict(anchor_id=a[\"id\"], anchor_name=a.get(\"name\", \"\"),\n                         nearest_id=(b or {}).get(\"id\", \"\"), nearest_name=(b or {}).get(\"name\", \"\"),\n                         nearest_m=round(best, 1),\n                         bearing_deg=round(bearing(a[\"lat\"], a[\"lon\"], b[\"lat\"], b[\"lon\"]), 1) if b else \"\"))\n    figures = [(\"anchors\", len(anchors)), (\"features\", len(subjects)),\n               (\"closest_m\", round(min(dists)) if dists else 0),\n               (\"farthest_nearest_m\", round(max(dists)) if dists else 0),\n               (\"mean_m\", round(sum(dists) / len(dists)) if dists else 0)]\n    return dict(rows=rows, figures=figures, check=dict(pairs=len(rows)))\n\n\ndef run_count_within(anchors, subjects, p):\n    r = p[\"radius_m\"]\n    rows = []\n    counts = []\n    for a in anchors:\n        n = 0\n        for b in subjects:\n            if hav(a[\"lat\"], a[\"lon\"], b[\"lat\"], b[\"lon\"]) <= r:\n                n += 1\n        counts.append(n)\n        rows.append(dict(anchor_id=a[\"id\"], anchor_name=a.get(\"name\", \"\"), count=n))\n    total = sum(counts)\n    figures = [(\"anchors\", len(anchors)), (\"features\", len(subjects)),\n               (\"pairs_within\", total), (\"per_anchor\", round(total / len(anchors), 1) if anchors else 0),\n               (\"with_none\", sum(1 for c in counts if c == 0))]\n    return dict(rows=rows, figures=figures, check=dict(pairs=total, radius_m=r))\n\n\ndef run_coverage(anchors, subjects, p):\n    r = p[\"radius_m\"]\n    covered = []\n    for a in anchors:\n        hit = 0\n        for b in subjects:\n            if hav(a[\"lat\"], a[\"lon\"], b[\"lat\"], b[\"lon\"]) <= r:\n                hit = 1\n                break\n        covered.append(hit)\n    yes = sum(covered)\n    pct = round(100.0 * yes / len(anchors), 1) if anchors else 0.0\n    rows = [dict(anchor_id=a[\"id\"], anchor_name=a.get(\"name\", \"\"), covered=covered[i])\n            for i, a in enumerate(anchors)]\n    figures = [(\"covered_pct\", pct), (\"covered\", yes), (\"uncovered\", len(anchors) - yes), (\"anchors\", len(anchors))]\n    return dict(rows=rows, figures=figures, check=dict(radius_m=r, covered=yes))\n\n\ndef run_matrix(anchors, subjects, p):\n    cap = 60\n    A, B = anchors[:cap], subjects[:cap]\n    rows = []\n    best, worst, total, k = float(\"inf\"), 0.0, 0.0, 0\n    for a in A:\n        row = dict(anchor_id=a[\"id\"], anchor_name=a.get(\"name\", \"\"))\n        for j, b in enumerate(B):\n            d = hav(a[\"lat\"], a[\"lon\"], b[\"lat\"], b[\"lon\"])\n            row[\"d%d\" % (j + 1)] = round(d, 1)\n            best = min(best, d)\n            worst = max(worst, d)\n            total += d\n            k += 1\n        rows.append(row)\n    figures = [(\"cells\", \"%dx%d\" % (len(A), len(B))), (\"min_m\", round(best) if k else 0),\n               (\"max_m\", round(worst) if k else 0), (\"mean_m\", round(total / k) if k else 0)]\n    return dict(rows=rows, figures=figures, check=dict(pairs=k))\n\n\ndef run_density(subjects, p):\n    w, s, e, n = _frame(p)\n    frame = [(w, s), (e, s), (e, n), (w, n)]\n    area_km2 = ring_area(frame) / 1e6\n    per = len(subjects) / area_km2 if area_km2 else 0\n    rows = [dict(subject_count=len(subjects), area_km2=round(area_km2, 2), per_km2=round(per, 2))]\n    figures = [(\"features\", len(subjects)), (\"area_km2\", round(area_km2, 1)), (\"per_km2\", round(per, 2))]\n    return dict(rows=rows, figures=figures, check=dict(area_km2=area_km2))\n\n\ndef run_buffer(anchors, p):\n    r = p[\"radius_m\"]\n    total = 0.0\n    for a in anchors:\n        total += ring_area(circle(a[\"lat\"], a[\"lon\"], r, 64))\n    rows = [dict(anchor_id=a[\"id\"], anchor_name=a.get(\"name\", \"\"), radius_m=r,\n                 buffer_km2=round(math.pi * r * r / 1e6, 2)) for a in anchors]\n    figures = [(\"buffers\", len(anchors)), (\"radius_m\", r), (\"total_km2\", round(total / 1e6, 2))]\n    return dict(rows=rows, figures=figures, check=dict(total_m2=total))\n\n\ndef run_grid(subjects, p):\n    g = _grid(p, subjects)\n    counts = {}\n    for pt in subjects:\n        i, j = g[\"cell_of\"](pt)\n        counts[(i, j)] = counts.get((i, j), 0) + 1\n    rows = []\n    for (i, j), c in sorted(counts.items(), key=lambda kv: -kv[1]):\n        lat, lon = g[\"centre\"](i, j)\n        rows.append(dict(cell=\"%d:%d\" % (i, j), col=i, row=j, center_lat=round(lat, 1),\n                         center_lon=round(lon, 1), count=c))\n    figures = [(\"features\", len(subjects)), (\"occupied_cells\", len(counts)),\n               (\"largest_cell\", max(counts.values()) if counts else 0), (\"cell_m\", p[\"cell_m\"])]\n    return dict(rows=rows, figures=figures, check=dict(cells=len(counts), total=sum(counts.values())))\n\n\ndef run_kde(subjects, p):\n    h = p[\"bandwidth_m\"]\n    g = _grid(dict(p, cell_m=max(100, int(round(h / 2)))), subjects)\n    project = g[\"project\"]\n    pts = [project(pt[\"lat\"], pt[\"lon\"]) for pt in subjects]\n    rows = []\n    peak = 0.0\n    for i in range(g[\"cols\"]):\n        for j in range(g[\"rows\"]):\n            lat, lon = g[\"centre\"](i, j)\n            x, y = project(lat, lon)\n            s = 0.0\n            for (px, py) in pts:\n                d = math.hypot(px - x, py - y)\n                if d <= 3 * h:\n                    s += math.exp(-0.5 * (d / h) ** 2) / (2 * math.pi * h * h)\n            if s > 0:\n                rows.append(dict(col=i, row=j, lat=round(lat, 1), lon=round(lon, 1), density_per_km2=round(s * 1e6, 1)))\n                peak = max(peak, s * 1e6)\n    rows.sort(key=lambda r: -r[\"density_per_km2\"])\n    figures = [(\"features\", len(subjects)), (\"peak_per_km2\", round(peak)), (\"bandwidth_m\", h)]\n    return dict(rows=rows[:500], figures=figures, check=dict(peak=peak))\n\n\ndef run_hotspot(subjects, p):\n    g = _grid(p, subjects)\n    counts = {}\n    for pt in subjects:\n        i, j = g[\"cell_of\"](pt)\n        counts[(i, j)] = counts.get((i, j), 0) + 1\n    vals = [counts.get((i, j), 0) for i in range(g[\"cols\"]) for j in range(g[\"rows\"])]\n    n = len(vals)\n    mean = sum(vals) / n\n    sd = math.sqrt(sum((v - mean) ** 2 for v in vals) / n)\n    dist = p[\"cell_m\"] * 1.5\n    project = g[\"project\"]\n    centres = {}\n    for i in range(g[\"cols\"]):\n        for j in range(g[\"rows\"]):\n            lat, lon = g[\"centre\"](i, j)\n            centres[(i, j)] = project(lat, lon)\n    rows = []\n    hot = cold = 0\n    for (i, j), (x, y) in centres.items():\n        sw = 0\n        swx = 0\n        for (i2, j2), (x2, y2) in centres.items():\n            if math.hypot(x2 - x, y2 - y) <= dist:\n                sw += 1\n                swx += counts.get((i2, j2), 0)\n        if sw == 0 or sd == 0:\n            z = 0.0\n        else:\n            den = sd * math.sqrt((n * sw - sw * sw) / (n - 1)) if n > 1 else 0\n            z = (swx - mean * sw) / den if den else 0.0\n        if z >= 1.96:\n            hot += 1\n        if z <= -1.96:\n            cold += 1\n        lat, lon = g[\"centre\"](i, j)\n        rows.append(dict(col=i, row=j, lat=round(lat, 1), lon=round(lon, 1),\n                         count=counts.get((i, j), 0), z=round(z, 2)))\n    rows.sort(key=lambda r: -r[\"z\"])\n    figures = [(\"features\", len(subjects)), (\"hot_cells\", hot), (\"cold_cells\", cold), (\"cell_m\", p[\"cell_m\"])]\n    return dict(rows=rows[:500], figures=figures, check=dict(hot=hot, cold=cold))\n\n\ndef run_cluster(subjects, p):\n    eps, minpts = p[\"eps_m\"], p[\"minpts\"]\n    lat0, lon0 = _centroid(subjects) if subjects else (0.0, 0.0)\n    project = aeqd(lat0, lon0)\n    pts = [(project(s[\"lat\"], s[\"lon\"]), s) for s in subjects]\n    nb = []\n    for i, ((x, y), _) in enumerate(pts):\n        near = []\n        for j, ((x2, y2), _) in enumerate(pts):\n            if math.hypot(x2 - x, y2 - y) <= eps:\n                near.append(j)\n        nb.append(near)\n    label = [-1] * len(pts)\n    cid = 0\n    for i in range(len(pts)):\n        if label[i] != -1 or len(nb[i]) < minpts:\n            continue\n        stack = [i]\n        label[i] = cid\n        while stack:\n            cur = stack.pop()\n            for j in nb[cur]:\n                if label[j] == -1:\n                    label[j] = cid\n                    if len(nb[j]) >= minpts:\n                        stack.append(j)\n        cid += 1\n    sizes = {}\n    for l in label:\n        if l >= 0:\n            sizes[l] = sizes.get(l, 0) + 1\n    noise = sum(1 for l in label if l < 0)\n    rows = [dict(cluster=k + 1, points=v) for k, v in sorted(sizes.items(), key=lambda kv: -kv[1])]\n    figures = [(\"features\", len(pts)), (\"clusters\", cid), (\"noise\", noise), (\"eps_m\", eps)]\n    return dict(rows=rows, figures=figures, check=dict(clusters=cid, noise=noise))\n\n\ndef run_hull(subjects, p):\n    lat0, lon0 = _centroid(subjects) if subjects else (0.0, 0.0)\n    project = aeqd(lat0, lon0)\n    xy = [project(s[\"lat\"], s[\"lon\"]) for s in subjects]\n    h = hull(xy)\n    area = _planar_area(h) if len(h) >= 3 else 0.0\n    ring = []\n    for (x, y) in h:\n        lat, lon = inv_aeqd(lat0, lon0, x, y)\n        ring.append((lon, lat))\n    if ring:\n        ring.append(ring[0])\n    rows = [dict(points=len(subjects), hull_vertices=len(h), area_km2=round(area / 1e6, 2))]\n    figures = [(\"features\", len(subjects)), (\"hull_vertices\", len(h)), (\"area_km2\", round(area / 1e6, 2))]\n    return dict(rows=rows, figures=figures, check=dict(area_m2=area), ring=ring)\n\n\ndef run_central(subjects, p):\n    lat0, lon0 = _centroid(subjects) if subjects else (0.0, 0.0)\n    project = aeqd(lat0, lon0)\n    sd = math.sqrt(sum(hav(lat0, lon0, s[\"lat\"], s[\"lon\"]) ** 2 for s in subjects) / len(subjects)) if subjects else 0.0\n    rows = [dict(points=len(subjects), centre_lat=round(lat0, 6), centre_lon=round(lon0, 6),\n                 standard_distance_m=round(sd))]\n    figures = [(\"features\", len(subjects)), (\"standard_distance_m\", round(sd)),\n               (\"centre\", \"%.4f, %.4f\" % (lat0, lon0))]\n    return dict(rows=rows, figures=figures, check=dict(sd=sd))\n\n\ndef run_mediancentre(subjects, p):\n    lat0, lon0 = _centroid(subjects) if subjects else (0.0, 0.0)\n    project = aeqd(lat0, lon0)\n    pts = [project(s[\"lat\"], s[\"lon\"]) for s in subjects]\n    c = [sum(q[0] for q in pts) / len(pts), sum(q[1] for q in pts) / len(pts)]\n    for _ in range(200):\n        sw = sx = sy = 0.0\n        for q in pts:\n            d = math.hypot(q[0] - c[0], q[1] - c[1])\n            if d < 1e-9:\n                continue\n            w = 1.0 / d\n            sw += w\n            sx += q[0] * w\n            sy += q[1] * w\n        if not sw:\n            break\n        nx, ny = sx / sw, sy / sw\n        moved = math.hypot(nx - c[0], ny - c[1])\n        c = [nx, ny]\n        if moved < 1e-6:\n            break\n    lat = lat0 + c[1] / 110574.0\n    lon = lon0 + c[0] / (111320.0 * math.cos(math.radians(lat0)))\n    rows = [dict(points=len(subjects), median_center_lat=round(lat, 6), median_center_lon=round(lon, 6))]\n    figures = [(\"features\", len(subjects)), (\"median_center\", \"%.4f, %.4f\" % (lat, lon))]\n    return dict(rows=rows, figures=figures, check=dict(centre=(lat, lon)))\n\n\ndef run_ellipse(subjects, p):\n    lat0, lon0 = _centroid(subjects) if subjects else (0.0, 0.0)\n    project = aeqd(lat0, lon0)\n    pts = [project(s[\"lat\"], s[\"lon\"]) for s in subjects]\n    n = len(pts)\n    mx = sum(q[0] for q in pts) / n\n    my = sum(q[1] for q in pts) / n\n    sxx = sum((q[0] - mx) ** 2 for q in pts) / n\n    syy = sum((q[1] - my) ** 2 for q in pts) / n\n    sxy = sum((q[0] - mx) * (q[1] - my) for q in pts) / n\n    tr = sxx + syy\n    det = sxx * syy - sxy * sxy\n    disc = math.sqrt(max(0.0, tr * tr / 4 - det))\n    l1 = tr / 2 + disc\n    l2 = max(0.0, tr / 2 - disc)\n    a1, a2 = math.sqrt(l1), math.sqrt(l2)\n    rot = 0.5 * math.atan2(2 * sxy, sxx - syy)\n    rot_deg = (90 - math.degrees(rot)) % 180\n    rows = [dict(points=n, semi_major_m=round(a1), semi_minor_m=round(a2), rotation_deg_from_north=round(rot_deg, 1))]\n    figures = [(\"features\", n), (\"semi_major_m\", round(a1)), (\"semi_minor_m\", round(a2)), (\"rotation_deg\", round(rot_deg, 1))]\n    return dict(rows=rows, figures=figures, check=dict(a1=a1, a2=a2, rot=rot_deg))\n\n\ndef run_nnindex(subjects, p):\n    n = len(subjects)\n    if n < 3:\n        raise ValueError(\"nearest neighbour index needs at least 3 features\")\n    total = 0.0\n    for i, s in enumerate(subjects):\n        best = float(\"inf\")\n        for j, t in enumerate(subjects):\n            if i == j:\n                continue\n            d = hav(s[\"lat\"], s[\"lon\"], t[\"lat\"], t[\"lon\"])\n            if d < best:\n                best = d\n        total += best\n    d_obs = total / n\n    bbox = p.get(\"bbox\") or []\n    if len(bbox) == 4:\n        mid = (bbox[1] + bbox[3]) / 2\n        area = abs(bbox[2] - bbox[0]) * 111320 * math.cos(math.radians(mid)) * abs(bbox[3] - bbox[1]) * 110574\n    else:\n        area = 1.0\n    dens = n / area\n    d_exp = 0.5 / math.sqrt(dens)\n    ratio = d_obs / d_exp\n    se = 0.26136 / math.sqrt(n * n / area)\n    z = (d_obs - d_exp) / se\n    rows = [dict(points=n, area_m2=round(area), observed_mean_m=round(d_obs, 1), expected_mean_m=round(d_exp, 1), nn_ratio=round(ratio, 3), z=round(z, 2))]\n    figures = [(\"features\", n), (\"nn_ratio\", round(ratio, 3)), (\"z\", round(z, 2))]\n    return dict(rows=rows, figures=figures, check=dict(ratio=ratio, z=z))\n\n\ndef run_direction(subjects, p):\n    n = len(subjects)\n    lat0, lon0 = _centroid(subjects) if subjects else (0.0, 0.0)\n    sx = sy = wsum = 0.0\n    for s in subjects:\n        d = hav(lat0, lon0, s[\"lat\"], s[\"lon\"])\n        br = bearing(lat0, lon0, s[\"lat\"], s[\"lon\"])\n        sx += math.cos(math.radians(br)) * d\n        sy += math.sin(math.radians(br)) * d\n        wsum += d\n    mean_brg = math.degrees(math.atan2(sy, sx)) % 360\n    rlen = math.hypot(sx, sy) / (wsum or 1.0)\n    rows = [dict(points=n, mean_bearing_deg=round(mean_brg, 1), circular_variance=round(1 - rlen, 3))]\n    figures = [(\"features\", n), (\"mean_bearing_deg\", round(mean_brg, 1)), (\"circular_variance\", round(1 - rlen, 3))]\n    return dict(rows=rows, figures=figures, check=dict(bearing=mean_brg))\n\n\nRUNNERS = {\n    \"nearest\": run_nearest, \"count_within\": run_count_within, \"coverage\": run_coverage,\n    \"matrix\": run_matrix, \"density\": run_density, \"buffer\": run_buffer, \"grid\": run_grid,\n    \"kde\": run_kde, \"hotspot\": run_hotspot, \"cluster\": run_cluster, \"hull\": run_hull,\n    \"central\": run_central, \"mediancentre\": run_mediancentre, \"ellipse\": run_ellipse,\n    \"nnindex\": run_nnindex, \"direction\": run_direction,\n}\n\n\n# ===== حدود المكان: نفس القاعدة التي تستعملها الصفحة =====\ndef in_ring(lon, lat, ring):\n    \"\"\"نقطة داخل حلقة، بخوارزمية الشعاع. النقطة على الضلع تُعدّ داخلة.\"\"\"\n    inside = False\n    j = len(ring) - 1\n    for i in range(len(ring)):\n        xi, yi = ring[i][0], ring[i][1]\n        xj, yj = ring[j][0], ring[j][1]\n        if ((yi > lat) != (yj > lat)) and (lon < (xj - xi) * (lat - yi) / (yj - yi) + xi):\n            inside = not inside\n        j = i\n    return inside\n\n\ndef in_polygon(lon, lat, geom):\n    \"\"\"Polygon أو MultiPolygon، مع الثقوب. geom بصيغة GeoJSON.\"\"\"\n    if not geom:\n        return True\n    polys = [geom[\"coordinates\"]] if geom.get(\"type\") == \"Polygon\" else geom.get(\"coordinates\", [])\n    for rings in polys:\n        if not rings:\n            continue\n        if in_ring(lon, lat, rings[0]):\n            hole = False\n            for k in range(1, len(rings)):\n                if in_ring(lon, lat, rings[k]):\n                    hole = True\n                    break\n            if not hole:\n                return True\n    return False\n\n\ndef polygon_area_m2(geom):\n    \"\"\"مساحة الحدود: الحلقات الخارجية ناقص الثقوب.\"\"\"\n    if not geom:\n        return 0.0\n    polys = [geom[\"coordinates\"]] if geom.get(\"type\") == \"Polygon\" else geom.get(\"coordinates\", [])\n    total = 0.0\n    for rings in polys:\n        if not rings:\n            continue\n        total += ring_area(rings[0])\n        for k in range(1, len(rings)):\n            total -= ring_area(rings[k])\n    return max(0.0, total)\n\n\ndef clip(features, geom):\n    \"\"\"يحذف ما يقع داخل الإطار وخارج الحدود، ويعيد (المحفوظ، المحذوف).\"\"\"\n    if not geom:\n        return list(features), 0\n    kept = [f for f in features if in_polygon(f[\"lon\"], f[\"lat\"], geom)]\n    return kept, len(features) - len(kept)\n\n\ndef run(family, anchors, subjects, p):\n    \"\"\"نقطة الدخول الواحدة: العائلة، الطبقتان، والمعاملات.\"\"\"\n    fn = RUNNERS[family]\n    if family in (\"nearest\", \"count_within\", \"coverage\", \"matrix\"):\n        return fn(anchors, subjects, p)\n    if family == \"buffer\":\n        return fn(anchors, p)\n    return fn(subjects, p)\n";
 /* Midex Py — المحرّك. يعمل في المتصفح كاملًا بلا WebAssembly وبلا خادم.
    كل رقم يظهر على الشاشة يُحسب مرتين، بطريقتين مستقلتين، ولا يُعرض إن اختلفتا. */
@@ -4367,19 +4396,40 @@ if __name__ == "__main__":
     const PT = (pt) => Math.max(2, Math.round(pt / 72 * dpi));
     const font = (size, weight, fam) => (weight || 600) + " " + F(size) + "px " + (fam || '"Segoe UI", "Noto Naskh Arabic", "Tahoma", sans-serif');
 
+    /* ---------- نموذج التخطيط ----------
+       كل عنصر على الورقة مستطيل محفوظ بنسب الورقة (٠..١)، فيبقى ترتيبه كما هو
+       عند أي مقاس أو دقة. بلا تخطيط محفوظ تُحسب المستطيلات الافتراضية هنا
+       نفسها التي كانت تحكم الورقة قبل المحرّر، فالورقة الافتراضية لا تتغيّر.
+       الاسم في elements يزيح أو يقيس، وفي hidden يُخفي، وفي text يُبدّل الكلمات. */
+    const LO = opts.layout || {};
+    const LEls = LO.elements || {};
+    const LHide = LO.hidden || {};
+    const LText = LO.text || {};
+    const fr = (x, y, w, h) => ({ x: x / W, y: y / H, w: w / W, h: h / H });
+    /* لا عنصر يخرج من الورقة: يُقصّ إلى حدودها، والعنوان الذي يهرب من الحافة
+       أسوأ من عنوان لا يتحرّك. القصّ هنا أيضًا حتى لو جاء التخطيط المحفوظ قديمًا. */
+    const rectOf = (name, def) => {
+      const o = Object.assign({}, def, LEls[name] || {});
+      const x = Math.min(Math.max(0, o.x), 0.98), y = Math.min(Math.max(0, o.y), 0.98);
+      const w = Math.min(Math.max(0.02, o.w), 1 - x), h = Math.min(Math.max(0.01, o.h), 1 - y);
+      return { x: Math.round(x * W), y: Math.round(y * H), w: Math.max(8, Math.round(w * W)), h: Math.max(8, Math.round(h * H)) };
+    };
+    const shown = (name) => LHide[name] !== true;
+    /* المستطيلات الافتراضية تُحفظ على اللوحة، فتقرأها لوحة التخطيط لترسم
+       مقابضها في مواضعها الحقيقية بلا أن تعيد حساب هندسة الورقة. */
+    const DEF = {};
+    const txt = (name, fallback) => (typeof LText[name] === "string" ? LText[name] : fallback);
+
     /* ---------- شريط العنوان ---------- */
     /* الشريط يحمل عنوانًا ١٦pt وسطرًا فرعيًا ٩pt بمسافة بينهما، والكتلة تُوسَّط
        فيه، فلا فراغ فوق العنوان ولا سطر ملتصق بالحدّ السفلي. */
     const titleH = PT(40);
-    ctx.fillStyle = "#F4F2ED";
-    ctx.fillRect(m, m, W - 2 * m, titleH);
-    ctx.strokeStyle = "#111315";
-    ctx.lineWidth = Math.max(1, F(1.4));
-    ctx.strokeRect(m, m, W - 2 * m, titleH);
-    const title = opts.title || "";
-    const sub = opts.subtitle || "";
-    const tx = ar ? W - m - F(12) : m + F(12);
-    const maxW = W - 2 * m - F(24);
+    DEF.title = fr(m, m, W - 2 * m, titleH);
+    const titleR = rectOf("title", DEF.title);
+    const title = txt("title", opts.title || "");
+    const sub = txt("subtitle", opts.subtitle || "");
+    const tx = ar ? titleR.x + titleR.w - F(12) : titleR.x + F(12);
+    const maxW = titleR.w - F(24);
     const tFont = "700 " + PT(16) + 'px "Segoe UI", "Noto Naskh Arabic", Tahoma, sans-serif';
     const sFont = "500 " + PT(9) + 'px "Segoe UI", "Noto Naskh Arabic", Tahoma, sans-serif';
     ctx.direction = ar ? "rtl" : "ltr";
@@ -4391,20 +4441,37 @@ if __name__ == "__main__":
     /* الكتلة كلها تُوسَّط رأسيًا في الشريط: لا فراغ فوق العنوان ولا التصاق بحدّ. */
     const tLead = PT(17), sLead = PT(11);
     const blockH = tLines.length * tLead + sLines.length * sLead;
-    let y = m + Math.round(Math.max(0, titleH - blockH) / 2) + PT(12);
-    ctx.font = tFont;
-    ctx.fillStyle = "#111315";
-    for (const line of tLines) { ctx.fillText(line, tx, y); y += tLead; }
-    ctx.font = sFont;
-    ctx.fillStyle = "#5A564E";
-    for (const line of sLines) { ctx.fillText(line, tx, y); y += sLead; }
+    /* الرسم مؤجّل إلى مرحلة الأثاث: ترتيب العناصر يحدّده المستخدم، وآخر ما لُمس في المقدمة. */
+    const drawTitle = () => {
+      if (!shown("title")) return;
+      ctx.save();
+      ctx.fillStyle = "#F4F2ED";
+      ctx.fillRect(titleR.x, titleR.y, titleR.w, titleR.h);
+      ctx.strokeStyle = "#111315";
+      ctx.lineWidth = Math.max(1, F(1.4));
+      ctx.strokeRect(titleR.x, titleR.y, titleR.w, titleR.h);
+      ctx.direction = ar ? "rtl" : "ltr";
+      ctx.textAlign = ar ? "right" : "left";
+      let ty = titleR.y + Math.round(Math.max(0, titleR.h - blockH) / 2) + PT(12);
+      ctx.font = tFont;
+      ctx.fillStyle = "#111315";
+      for (const line of tLines) { ctx.fillText(line, tx, ty); ty += tLead; }
+      ctx.font = sFont;
+      ctx.fillStyle = "#5A564E";
+      for (const line of sLines) { ctx.fillText(line, tx, ty); ty += sLead; }
+      ctx.restore();
+    };
     /* مساحة تحت الشريط لتسميات الإحداثيات العلوية بحجمها المطبوع (8pt) */
-    y = m + titleH + PT(19);
+    const y = m + titleH + PT(19);
 
     /* ---------- إطار الخريطة: نسبة الورقة، والامتداد يُحاط بهامش ---------- */
     const avail = H - m - y;
     const frameH = Math.round(avail * 0.72);
-    const frame = { x: m, y: y, w: W - 2 * m, h: frameH };
+    DEF.frame = fr(m, y, W - 2 * m, frameH);
+    /* الإحداثيات تُرسم قبل لوحات الورقة، فمستطيلها الافتراضي يُعيَّن هنا مع الإطار
+       لا بعده — وإلا قرأته drawTicks فارغًا فصارت إحداثياتها NaN. */
+    DEF.ticks = DEF.frame;
+    const frame = rectOf("frame", DEF.frame);
     /* لا مكان، لا خريطة: لندن كانت امتدادًا افتراضيًا يرسم خريطة لمدينة لم يطلبها أحد. */
     /* الإطار يتبع المعالم لا إطار الحدّ: حدٌّ ممتد (ودج 22.8×3.3 كم) يجعل نقاط
        الموضوع شريطًا رقيقًا في صفحة فارغة. الامتداد = نقاط الموضوع + هامش،
@@ -4612,7 +4679,7 @@ if __name__ == "__main__":
        النصف الفارغ: الإطار الرئيسي يبقى كاملًا (العدد والمساحة على كل الحدّ)،
        والنافذة تُكبّر المكتظّ لتنفصل الرموز وتظهر الأسماء. */
     const labelled = subjects.concat(anchors).filter((f) => f.properties && (f.properties.label_ar || f.properties.label || f.properties.label_en));
-    if (opts.inset !== false && labelled.length >= 6) {
+    if (opts.inset !== false && labelled.length >= 6 && shown("inset")) {
       const lons = labelled.map((f) => f.geometry.coordinates[0]);
       const lats = labelled.map((f) => f.geometry.coordinates[1]);
       const bx0 = Math.min.apply(null, lons), bx1 = Math.max.apply(null, lons);
@@ -4634,10 +4701,13 @@ if __name__ == "__main__":
         const bandBot = (frame.y + frame.h - byBot) - pad;
         const useBottom = bandBot >= bandTop;
         const band = Math.max(F(60), useBottom ? bandBot : bandTop);
-        const iw = Math.round(frame.w * 0.40);
-        const ih = Math.round(Math.min(frame.h * 0.46, band));
-        const ix = west ? frame.x + frame.w - iw - pad : frame.x + pad;
-        const iy = useBottom ? frame.y + frame.h - ih - pad : frame.y + pad;
+        let iw = Math.round(frame.w * 0.40);
+        let ih = Math.round(Math.min(frame.h * 0.46, band));
+        let ix = west ? frame.x + frame.w - iw - pad : frame.x + pad;
+        let iy = useBottom ? frame.y + frame.h - ih - pad : frame.y + pad;
+        /* نافذة التفصيل عنصر مثل غيره: مستطيلها الافتراضي هنا، ويأتي ترتيب المستخدم فوقه. */
+        DEF.inset = fr(ix, iy, iw, ih);
+        { const iR = rectOf("inset", DEF.inset); ix = iR.x; iy = iR.y; iw = iR.w; ih = iR.h; }
         const midI = (by0 + by1) / 2;
         const spanXI = Math.max(1e-6, (bx1 - bx0) * 111320 * Math.cos(midI * Math.PI / 180));
         const spanYI = Math.max(1e-6, (by1 - by0) * 110574);
@@ -4773,7 +4843,7 @@ if __name__ == "__main__":
     ctx.strokeStyle = "#111315";
     ctx.lineWidth = Math.max(1, F(1.4));
     ctx.strokeRect(frame.x, frame.y, frame.w, frame.h);
-    drawTicks(ctx, { frame, bbox, px, py, F, ar });
+    if (shown("ticks")) drawTicks(ctx, { frame: rectOf("ticks", DEF.ticks), bbox, px, py, F, ar });
 
     /* ---------- ورقة تشخيص: تُقاس بالعين والأرقام معًا ---------- */
     if (opts.debug) {
@@ -4842,24 +4912,56 @@ if __name__ == "__main__":
       { x: frame.x + wA + gap, w: wB },
       { x: frame.x + wA + wB + gap * 2, w: wC },
     ];
-    for (const p of panels) {
+    DEF.legend = fr(frame.x, lowerY, wA, lowerH);
+    DEF.numbers = fr(panels[1].x, lowerY, wB, lowerH);
+    DEF.notes = fr(panels[2].x, lowerY, wC, lowerH);
+    DEF.north = fr(frame.x + F(6), frame.y + F(6), F(230), F(230));
+    DEF.scale = fr(frame.x + F(6), frame.y + frame.h - F(160), F(340), F(160));
+    const legendR = rectOf("legend", DEF.legend);
+    const numbersR = rectOf("numbers", DEF.numbers);
+    const notesR = rectOf("notes", DEF.notes);
+    /* ---------- أثاث الورقة: بترتيب المستخدم ----------
+       الخريطة تُرسم أولًا دائمًا، ثم العناصر بترتيب محفوظ (آخر ما لُمس في المقدمة)،
+       فلا يختفي عنصر خلف لوحة كأنه حُذف. */
+    const panelBg = (r) => {
       ctx.fillStyle = "#FFFFFF";
       ctx.strokeStyle = "#111315";
       ctx.lineWidth = Math.max(1, F(1.1));
       ctx.beginPath();
-      if (ctx.roundRect) ctx.roundRect(p.x, lowerY, p.w, lowerH, F(3)); else ctx.rect(p.x, lowerY, p.w, lowerH);
+      if (ctx.roundRect) ctx.roundRect(r.x, r.y, r.w, r.h, F(3)); else ctx.rect(r.x, r.y, r.w, r.h);
       ctx.fill(); ctx.stroke();
+    };
+    const drawFurniture = (k) => {
+      if (!shown(k)) return;
+      if (k === "title") { drawTitle(); return; }
+      if (k === "legend") { panelBg(legendR); drawLegend(ctx, { items, frame, F, PT, ar, lang, y: legendR.y, rowH: PT(14), width: legendR.w, height: legendR.h, x: legendR.x, labels: Array.isArray(LText.legend) ? LText.legend : null }); return; }
+      if (k === "numbers") { panelBg(numbersR); drawFiguresBlock(ctx, { frame, F, PT, ar, lang, result, spec, y: numbersR.y, x: numbersR.x, width: numbersR.w, rowH: PT(15), height: numbersR.h, labels: (LText.numbers && typeof LText.numbers === "object") ? LText.numbers : null }); return; }
+      if (k === "notes") { panelBg(notesR); drawNotesPanel(ctx, { frame, F, PT, ar, lang, result, spec, bm, opts, y: notesR.y, x: notesR.x, width: notesR.w, height: notesR.h,
+        tiles: (cv._vector || cv._tiles || null), text: txt("notes", null), source: (typeof LText.source === "string" ? LText.source : null) }); return; }
+      if (k === "scale") { drawScale(ctx, { frame, mpp, F, ar, at: (opts.layout && opts.layout.scale) || null, rect: rectOf("scale", DEF.scale) }); return; }
+      if (k === "north") { drawNorth(ctx, { frame, F, ar, at: (opts.layout && opts.layout.north) || null, rect: rectOf("north", DEF.north) }); return; }
+    };
+    const ORDER = (Array.isArray(LO.order) && LO.order.length ? LO.order : ["title", "legend", "numbers", "notes", "north", "scale", "inset", "text1"]);
+    for (const k of ORDER) drawFurniture(k);
+
+    /* صندوق نصّ من عنده: يُرسم فقط إن كتب فيه شيئًا. */
+    if (shown("text1") && typeof LText.text1 === "string" && LText.text1.trim()) {
+      const r = rectOf("text1", fr(W * 0.06, H * 0.56, W * 0.30, H * 0.10));
+      panelBg(r);
+      ctx.font = "500 " + PT(9) + 'px "Segoe UI", "Noto Naskh Arabic", Tahoma, sans-serif';
+      ctx.direction = ar ? "rtl" : "ltr";
+      ctx.textAlign = ar ? "right" : "left";
+      ctx.fillStyle = "#111315";
+      const x0 = ar ? r.x + r.w - PT(6) : r.x + PT(6);
+      let ty = r.y + PT(16);
+      for (const line of String(LText.text1).split(/\n/)) {
+        for (const seg of wrap(ctx, line, r.w - PT(12), 4)) {
+          if (ty > r.y + r.h - PT(4)) break;
+          ctx.fillText(seg, x0, ty);
+          ty += PT(12);
+        }
+      }
     }
-    drawLegend(ctx, { items, frame, F, PT, ar, lang, y: lowerY, rowH: PT(14), width: wA, height: lowerH, x: frame.x });
-    drawFiguresBlock(ctx, { frame, F, PT, ar, lang, result, spec, y: lowerY, x: panels[1].x, width: wB, rowH: PT(15), height: lowerH });
-    drawNotesPanel(ctx, { frame, F, PT, ar, lang, result, spec, bm, opts, y: lowerY, x: panels[2].x, width: wC, height: lowerH,
-      tiles: (cv._vector || cv._tiles || null) });
-
-    /* مقياس الرسم */
-    drawScale(ctx, { frame, mpp, F, ar, at: (opts.layout && opts.layout.scale) || null });
-
-    /* سهم الشمال */
-    drawNorth(ctx, { frame, F, ar, at: (opts.layout && opts.layout.north) || null });
 
     /* تذييل: المصادر والتاريخ (لا يُرسم حين تملأ الألواح أسفل الورقة) */
     if (false) {
@@ -4878,6 +4980,7 @@ if __name__ == "__main__":
     }
 
     cv._frame = frame;
+    cv._layout = { default: DEF, paper: { w: W, h: H }, landscape: landscape };
     return cv;
   }
 
@@ -5046,9 +5149,10 @@ if __name__ == "__main__":
 
   function drawFiguresBlock(ctx, o) {
     const { PT, ar, result, spec } = o;
+    const lb = (o.labels && typeof o.labels === "object") ? o.labels : {};
     const rows = [];
     const n = result && result.counts ? result.counts.subject : null;
-    if (typeof n === "number") rows.push([ar ? "العدد" : "Count", String(n)]);
+    if (typeof n === "number") rows.push([lb.count || (ar ? "العدد" : "Count"), String(n)]);
     /* مساحة الشكل المرسوم، لا سمة المصدر. رقم المصدر يُذكر منفصلًا إن اختلف. */
     const a = (() => {
       const pl = (spec && spec.place) || {};
@@ -5057,10 +5161,10 @@ if __name__ == "__main__":
       return null;
     })();
     const num = (v) => String(Math.round(v * 100) / 100);
-    if (a) rows.push([ar ? "المساحة" : "Area", num(a) + " " + (ar ? "كم²" : "km²")]);
-    if (typeof n === "number" && a) rows.push([ar ? "الكثافة" : "Density", num(n / a) + " " + (ar ? "لكل كم²" : "per km²")]);
+    if (a) rows.push([lb.area || (ar ? "المساحة" : "Area"), num(a) + " " + (ar ? "كم²" : "km²")]);
+    if (typeof n === "number" && a) rows.push([lb.density || (ar ? "الكثافة" : "Density"), num(n / a) + " " + (ar ? "لكل كم²" : "per km²")]);
     const cls = (spec && spec.subject) ? (ar ? spec.subject.arP : spec.subject.enP) : "";
-    if (cls) rows.push([ar ? "الصنف" : "Class", cls]);
+    if (cls) rows.push([lb.cls || (ar ? "الصنف" : "Class"), cls]);
     panelHead(ctx, o, ar ? "الأرقام" : "Figures");
     let cy = o.y + PT(22) + PT(8);
     for (const [k, v] of rows) {
@@ -5079,9 +5183,11 @@ if __name__ == "__main__":
   function drawLegend(ctx, o) {
     const { items, PT, F, ar } = o;
     (window.__lg = window.__lg || []).push({ x: o.x, y: o.y, w: o.width, h: o.height, n: (items || []).length, pt: typeof PT });
-    panelHead(ctx, o, ar ? "المفتاح" : "Legend");
+    panelHead(ctx, o, (Array.isArray(o.labels) && o.labels[0]) || (ar ? "المفتاح" : "Legend"));
     let cy = o.y + PT(22) + PT(10);
-    for (const it of items) {
+    const labs = Array.isArray(o.labels) ? o.labels : null;
+    for (let ii = 0; ii < items.length; ii++) {
+      const it = items[ii];
       if (cy > o.y + (o.height || PT(400)) - PT(14)) break;
       const sx = ar ? o.x + o.width - PT(5) - PT(7) : o.x + PT(5) + PT(7);
       if (it.kind === "symbol") MX.sym.draw(ctx, it.cls, sx, cy + PT(4), F(52), { weight: F(3.4) });
@@ -5111,7 +5217,8 @@ if __name__ == "__main__":
       ctx.direction = ar ? "rtl" : "ltr";
       ctx.textAlign = ar ? "right" : "left";
       const lx = ar ? o.x + o.width - PT(5) - PT(17) : o.x + PT(5) + PT(17);
-      ctx.fillText(String(it.label || "").slice(0, 30), lx, cy + PT(5));
+      const lab = (labs && ii > 0 && labs[ii]) ? labs[ii] : it.label;
+      ctx.fillText(String(lab || "").slice(0, 30), lx, cy + PT(5));
       cy += o.rowH;
     }
   }
@@ -5145,11 +5252,13 @@ if __name__ == "__main__":
     /* ما رسمته الخلفية فعلًا: رقم على الورقة، لا ثقة. */
     const tv = o.tiles || null;
     if (tv && tv.tried) lines.push(ar ? "خلفية الخريطة: " + tv.ok + " من " + tv.tried + " بلاطة" : "Basemap: " + tv.ok + " of " + tv.tried + " tiles");
-    lines.push((ar ? "المصدر: " : "Source: ") + creditOf(bm, opts));
+    lines.push(o.source ? String(o.source) : ((ar ? "المصدر: " : "Source: ") + creditOf(bm, opts)));
     if (opts.footnote) lines.push(opts.footnote);
     lines.push((ar ? "تاريخ الرسم: " : "Drawn: ") + new Date().toLocaleDateString(ar ? "ar-EG" : "en-GB") + " · " + (opts.stamp || ""));
 
     ctx.font = "500 " + PT(8) + 'px "Segoe UI", Tahoma, sans-serif';
+    /* نصّ المستخدم يحلّ محلّ سطور اللوحة كلها حين يُكتب، وإلا بقيت السطور المحسوبة. */
+    if (typeof o.text === "string") { lines.length = 0; String(o.text).split(/\n/).forEach((t) => lines.push(t)); }
     ctx.direction = ar ? "rtl" : "ltr";
     ctx.textAlign = ar ? "right" : "left";
     const maxW = o.width - PT(10);
@@ -5179,10 +5288,11 @@ if __name__ == "__main__":
     const barH = mm(2.5);
     /* الموضع يمكن أن يأتي من محرّر التخطيط: نسبة من الإطار (0..1). */
     const at = o.at || null;
+    const r = o.rect || null;
     /* الشريط أسفل يسار الإطار دائمًا: أسفل اليمين يحتلّه الإطار الداخلي، فكان
-       شريط الإطار الرئيسي يُرسم تحته فلا يُرى. */
-    const x = at ? frame.x + at.fx * frame.w : frame.x + mm(6);
-    const y = at ? frame.y + at.fy * frame.h : frame.y + frame.h - mm(8);
+       شريط الإطار الرئيسي يُرسم تحته فلا يُرى. ومع المحرّر يأتي المستطيل جاهزًا. */
+    const x = r ? r.x + mm(3) : (at ? frame.x + at.fx * frame.w : frame.x + mm(6));
+    const y = r ? r.y + r.h - F(fs) * 1.35 : (at ? frame.y + at.fy * frame.h : frame.y + frame.h - mm(8));
     ctx.fillStyle = "rgba(255,255,255,0.95)";
     ctx.fillRect(x - mm(2), y - F(fs) * 1.9, pxLen + mm(4), barH + F(fs) * 3.1);
     ctx.strokeStyle = "#111315"; ctx.lineWidth = Math.max(1, F(1.2));
@@ -5207,21 +5317,23 @@ if __name__ == "__main__":
     const mm = (v) => F(v * 300 / 25.4);
     const r = mm(9);
     const at = o.at || null;
-    const x = at ? frame.x + at.fx * frame.w : (ar ? frame.x + mm(5) + r : frame.x + frame.w - mm(5) - r);
-    const y = at ? frame.y + at.fy * frame.h : frame.y + mm(5) + r;
+    const box = o.rect || null;
+    const rad = box ? Math.min(box.w, box.h) / 2 * 0.94 : r;
+    const x = box ? box.x + box.w / 2 : (at ? frame.x + at.fx * frame.w : (ar ? frame.x + mm(5) + r : frame.x + frame.w - mm(5) - r));
+    const y = box ? box.y + box.h / 2 : (at ? frame.y + at.fy * frame.h : frame.y + mm(5) + r);
     ctx.fillStyle = "rgba(255,255,255,0.95)";
-    ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(x, y, rad, 0, Math.PI * 2); ctx.fill();
     ctx.strokeStyle = "#111315"; ctx.lineWidth = Math.max(1, F(1.4)); ctx.stroke();
     ctx.beginPath();
-    ctx.moveTo(x, y - r * 0.62);
-    ctx.lineTo(x + r * 0.34, y + r * 0.42);
-    ctx.lineTo(x, y + r * 0.18);
-    ctx.lineTo(x - r * 0.34, y + r * 0.42);
+    ctx.moveTo(x, y - rad * 0.62);
+    ctx.lineTo(x + rad * 0.34, y + rad * 0.42);
+    ctx.lineTo(x, y + rad * 0.18);
+    ctx.lineTo(x - rad * 0.34, y + rad * 0.42);
     ctx.closePath();
     ctx.fillStyle = "#111315"; ctx.fill();
-    ctx.font = "700 " + F(Math.round(11 / 72 * 300)) + 'px "Segoe UI", Tahoma, sans-serif';
+    ctx.font = "700 " + F(Math.round(11 / 72 * 300 * (rad / r))) + 'px "Segoe UI", Tahoma, sans-serif';
     ctx.textAlign = "center"; ctx.fillStyle = "#111315";
-    ctx.fillText(ar ? "ش" : "N", x, y - r * 0.72);
+    ctx.fillText(ar ? "ش" : "N", x, y - rad * 0.72);
   }
 
   /* PDF: صفحة واحدة تحمل الصورة، بلا مكتبات */
@@ -5640,7 +5752,7 @@ if __name__ == "__main__":
     }
   }
   function drawerView(name) {
-    if (name === "layout") setTimeout(() => { try { layoutMapDraw(); } catch (e) { /* لا نتيجة بعد */ } }, 80);
+    if (name === "layout") setTimeout(() => { try { layRender(); } catch (e) { /* لا نتيجة بعد */ } }, 80);
     document.querySelectorAll("#viewtabs .vtab").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.view === name)));
     const el = $("result");
     if (!el) return;
@@ -5731,6 +5843,198 @@ if __name__ == "__main__":
       state.layout = {}; layoutSave(); layoutPaint();
     });
     if ($("layoutApply")) $("layoutApply").addEventListener("click", () => { previewFigure(); });
+  }
+
+  /* ---------- محرّر التخطيط: الورقة نفسها، وكل عنصر عليها مستطيل يُسحب ويُقاس ----------
+     المستطيلات محفوظة بنسب الورقة (٠..١)، فتبقى كما هي على أي مقاس أو دقة.
+     الافتراضي يُقرأ من compose نفسها (cv._layout.default) فلا يختلف ما يراه عن المطبوع. */
+  const LAY_ELS = ["title", "frame", "legend", "numbers", "notes", "north", "scale", "ticks", "inset", "text1"];
+  const LAY_NAME = { title: "العنوان", frame: "إطار الخريطة", legend: "المفتاح", numbers: "الأرقام", notes: "ماذا حسب", north: "سهم الشمال", scale: "مقياس الرسم", ticks: "الإحداثيات", inset: "نافذة التفصيل", text1: "صندوق نصّ" };
+  const LAY_TEXT_KEY = { title: "title", notes: "notes", legend: "legend", numbers: "numbers", source: "source", text1: "text1" };
+  let laySel = "frame", layDef = null, layPreviewAt = 0, layTimer = 0;
+
+  function layState() {
+    state.layout = state.layout || {};
+    state.layout.elements = state.layout.elements || {};
+    state.layout.hidden = state.layout.hidden || {};
+    state.layout.text = state.layout.text || {};
+    return state.layout;
+  }
+  function layFront(k) {
+    const L = layState();
+    const base = Array.isArray(L.order) && L.order.length ? L.order.slice() : ["title", "legend", "numbers", "notes", "north", "scale"];
+    const next = base.filter((x) => x !== k);
+    next.push(k);
+    L.order = next;
+    layoutSave();
+  }
+  /* خطوط المحاذاة: حواف الورقة ومركزها وحواف العناصر الأخرى. الالتصاق اختياري
+     وهادئ — يُظهر خطًّا ويترك العنصر في مكانه لو أبعده السحب عن الخط. */
+  function laySnap(v, cands, tol) {
+    let best = null;
+    for (const c of cands) {
+      if (Math.abs(v - c) <= tol && (best === null || Math.abs(v - c) < Math.abs(v - best))) best = c;
+    }
+    return best;
+  }
+  function layGuides(xPct, yPct) {
+    const gx = $("guideX"), gy = $("guideY");
+    if (gx) { if (xPct == null) gx.hidden = true; else { gx.hidden = false; gx.style.left = (xPct * 100).toFixed(3) + "%"; } }
+    if (gy) { if (yPct == null) gy.hidden = true; else { gy.hidden = false; gy.style.top = (yPct * 100).toFixed(3) + "%"; } }
+  }
+  function layRect(k) {
+    const d = (layDef && layDef[k]) || { x: 0.04, y: 0.04, w: 0.3, h: 0.1 };
+    return Object.assign({}, d, layState().elements[k] || {});
+  }
+  function layChips() {
+    const box = $("laychips");
+    if (!box) return;
+    const L = layState();
+    box.innerHTML = LAY_ELS.map((k) =>
+      '<button type="button" class="laychip' + (L.hidden[k] ? " off" : "") + '" data-el="' + k + '" aria-selected="' + (k === laySel) + '">' + esc(LAY_NAME[k]) + "</button>").join("");
+    const tk = LAY_TEXT_KEY[laySel];
+    const inp = $("layText");
+    if (inp) {
+      inp.disabled = !tk;
+      let v = "";
+      if (tk === "title") v = [typeof L.text.title === "string" ? L.text.title : "", typeof L.text.subtitle === "string" ? L.text.subtitle : ""].join("\n").replace(/\n+$/, "");
+      else if (tk === "legend") v = Array.isArray(L.text.legend) ? L.text.legend.join("\n") : "";
+      else if (tk === "numbers") v = (L.text.numbers && typeof L.text.numbers === "object")
+        ? ["count", "area", "density", "cls"].map((k) => L.text.numbers[k] || "").join("\n") : "";
+      else v = tk && typeof L.text[tk] === "string" ? L.text[tk] : "";
+      inp.value = v;
+      inp.rows = (tk === "legend" || tk === "numbers" || tk === "notes") ? 3 : (tk === "title" ? 2 : 1);
+      inp.placeholder = !tk ? T("هذا العنصر بلا كلمات تُكتب", "this element has no editable words")
+        : tk === "title" ? T("السطر الأول: العنوان · الثاني: المكان والتاريخ", "first line: the title · second: place and date")
+        : tk === "legend" ? T("سطر لكل رمز: الأول عنوان المفتاح", "one line per symbol; the first line is the legend title")
+        : tk === "numbers" ? T("العدد، المساحة، الكثافة، الصنف — سطر لكل عنوان", "count, area, density, class — one label per line")
+        : T("اكتب النص كما تريده على الورقة", "type the text as you want it on the sheet");
+    }
+    if ($("layHide")) $("layHide").textContent = L.hidden[laySel] ? T("أظهر", "Show") : T("أخفِ", "Hide");
+    if ($("layoutInfo")) $("layoutInfo").textContent = T("اسحب المستطيل ليُزح، والمقبض الأحمر ليُقاس. ما تراه هو ما يُطبع.", "Drag a box to move it, the red handle to resize. What you see is what prints.");
+  }
+  function layPaint() {
+    const boxes = $("layboxes");
+    if (!boxes) return;
+    const L = layState();
+    for (const k of LAY_ELS) {
+      let el = boxes.querySelector('[data-el="' + k + '"]');
+      if (!el) {
+        el = document.createElement("div");
+        el.className = "laybox";
+        el.dataset.el = k;
+        el.innerHTML = '<span class="rs" data-rs="1"></span>';
+        boxes.appendChild(el);
+      }
+      const r = layRect(k);
+      el.style.left = (r.x * 100).toFixed(3) + "%";
+      el.style.top = (r.y * 100).toFixed(3) + "%";
+      el.style.width = (r.w * 100).toFixed(3) + "%";
+      el.style.height = (r.h * 100).toFixed(3) + "%";
+      el.setAttribute("aria-selected", String(k === laySel));
+      /* صندوق النصّ لا يظهر على الورقة حتى يُكتب فيه، فلا يُرسم له مستطيل فارغ. */
+      const hasText = typeof L.text.text1 === "string" && L.text.text1.trim();
+      const phantom = k === "text1" && !hasText && !(L.elements && L.elements.text1);
+      el.style.display = (L.hidden[k] || phantom) ? "none" : "";
+      const rs = el.querySelector(".rs");
+      if (rs) rs.style.display = k === laySel ? "" : "none";
+    }
+  }
+  async function layRender() {
+    const cv = $("sheetcv"), pad = $("sheetpad");
+    if (!cv || !pad || !state.result) return;
+    try {
+      const sheet = await buildFigure(96);
+      layDef = (sheet._layout && sheet._layout.default) || layDef;
+      cv.width = sheet.width; cv.height = sheet.height;
+      const c2 = cv.getContext("2d");
+      c2.clearRect(0, 0, cv.width, cv.height);
+      c2.drawImage(sheet, 0, 0);
+      pad.style.aspectRatio = sheet.width + " / " + sheet.height;
+      layPreviewAt = Date.now();
+    } catch (e) { /* بلا معاينة: المستطيلات تبقى تعمل */ }
+    layChips(); layPaint();
+  }
+  function layRefreshSoon() {
+    clearTimeout(layTimer);
+    layTimer = setTimeout(() => { layRender(); }, 500);
+  }
+  function layBind() {
+    const boxes = $("layboxes");
+    if (!boxes) return;
+    let drag = null;
+    boxes.addEventListener("pointerdown", (e) => {
+      const box = e.target.closest(".laybox");
+      if (!box) return;
+      const k = box.dataset.el;
+      laySel = k; layFront(k); layChips(); layPaint();
+      const pad = $("sheetpad");
+      const pr = pad.getBoundingClientRect();
+      const r = layRect(k);
+      drag = { k, mode: e.target.dataset.rs ? "size" : "move", x0: e.clientX, y0: e.clientY, r, pw: pr.width, ph: pr.height };
+      try { box.setPointerCapture(e.pointerId); } catch (err) { /* تجاهل */ }
+      e.preventDefault();
+    });
+    boxes.addEventListener("pointermove", (e) => {
+      if (!drag) return;
+      const dx = (e.clientX - drag.x0) / drag.pw;
+      const dy = (e.clientY - drag.y0) / drag.ph;
+      const L = layState();
+      const r = drag.r;
+      const next = drag.mode === "move"
+        ? { x: Math.min(1 - r.w, Math.max(0, r.x + dx)), y: Math.min(1 - r.h, Math.max(0, r.y + dy)), w: r.w, h: r.h }
+        : { x: r.x, y: r.y, w: Math.min(1 - r.x, Math.max(0.04, r.w + dx)), h: Math.min(1 - r.y, Math.max(0.02, r.h + dy)) };
+      L.elements[drag.k] = next;
+      layPaint();
+    });
+    const end = () => { if (!drag) return; drag = null; layGuides(null, null); layoutSave(); layRefreshSoon(); };
+    boxes.addEventListener("pointerup", end);
+    boxes.addEventListener("pointercancel", end);
+    if ($("laychips")) $("laychips").addEventListener("click", (e) => {
+      const b = e.target.closest("[data-el]");
+      if (!b) return;
+      laySel = b.dataset.el; layFront(b.dataset.el); layChips(); layPaint();
+    });
+    if ($("layHide")) $("layHide").addEventListener("click", () => {
+      const L = layState();
+      L.hidden[laySel] = !L.hidden[laySel];
+      layoutSave(); layChips(); layPaint(); layRefreshSoon();
+    });
+    if ($("layResetOne")) $("layResetOne").addEventListener("click", () => {
+      const L = layState();
+      delete L.elements[laySel];
+      layoutSave(); layChips(); layPaint(); layRefreshSoon();
+    });
+    if ($("layResetAll")) $("layResetAll").addEventListener("click", () => {
+      state.layout = { elements: {}, hidden: {}, text: {} };
+      layoutSave(); layChips(); layPaint(); layRefreshSoon();
+    });
+    if ($("layTextApply")) $("layTextApply").addEventListener("click", () => {
+      const tk = LAY_TEXT_KEY[laySel];
+      if (!tk) return;
+      const L = layState();
+      const raw = ($("layText").value || "");
+      if (tk === "title") {
+        const lines = raw.split("\n").map((x) => x.trim());
+        if (lines[0]) L.text.title = lines[0]; else delete L.text.title;
+        if (lines[1]) L.text.subtitle = lines[1]; else delete L.text.subtitle;
+      } else if (tk === "legend") {
+        const lines = raw.split("\n").map((x) => x.trim());
+        if (lines.some(Boolean)) L.text.legend = lines; else delete L.text.legend;
+      } else if (tk === "numbers") {
+        const lines = raw.split("\n").map((x) => x.trim());
+        const keys = ["count", "area", "density", "cls"];
+        const o = {};
+        lines.forEach((v, i) => { if (v && keys[i]) o[keys[i]] = v; });
+        if (Object.keys(o).length) L.text.numbers = o; else delete L.text.numbers;
+      } else {
+        const v = raw.trim();
+        if (v) L.text[tk] = v; else delete L.text[tk];
+        if (tk === "text1" && v && !L.elements.text1) L.elements.text1 = { x: 0.06, y: 0.56, w: 0.30, h: 0.10 };
+      }
+      layoutSave(); layChips(); layRefreshSoon();
+    });
+    layChips(); layPaint();
   }
 
   function drawerBind() {
@@ -7211,7 +7515,7 @@ if __name__ == "__main__":
       clearTimeout(orderT);
       orderT = setTimeout(() => { try { drawerOrder(); } catch (e) { /* لا نتيجة بعد */ } }, 150);
     });
-    layoutBind();
+    layoutLoad(); layoutBind(); layBind();
     $("batchNew").addEventListener("click", () => { show("start"); $("ask").focus(); });
     $("againBtn").addEventListener("click", () => { const v = $("ask").value.trim(); if (v) run(v, { fresh: true }); else show("start"); });
     /* #bases أُزيل مع الأزرار: ربطُ مستمع على عنصر غير موجود كان يرمي استثناءً
