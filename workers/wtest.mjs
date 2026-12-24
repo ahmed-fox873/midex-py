@@ -102,8 +102,12 @@ const giza = JSON.parse(calls.filter(c => c.url.includes("/process/v1")).pop().i
 check("governorate keeps its shape", giza.output.width === 512 && giza.output.height === 290, JSON.stringify(giza.output));
 const gizaStats = await handler(req("/v1/ndvi-stats?bbox=27.311,27.738,31.906,30.34&month=2025-06&size=512"), env, ctx);
 const gs = JSON.parse(calls.filter(c => c.url.includes("/statistics/v1")).pop().init.body);
-/* resx صار بالدرجات لأن bounds بـCRS84: القيمة = المدى/1500 بكسل على الضلع الأطول.
-   الاختبار يقيس الصيغة والثابت، لا رقمًا سحريًا من وحدة قديمة. */
+/* الوحدة: **درجات** (لا أمتار) لأن bounds تُرسل بـCRS84 — أي إحداثيات جغرافية.
+   الثابت: 1500 — سقف Sentinel Hub لعدد البكسلات على الضلع الأطول لـS2L2A
+   (pixel size ≤ 1500 m عند 10 م/بكسل… السقف يمنع تجاوز الحجم المسموح).
+   فـresx = مدى الإطار بالدرجات ÷ 1500، وأرضية 0.00009° (~10 م).
+   الاختبار يقيس الصيغة والثابت، لا رقمًا سحريًا من وحدة قديمة.
+   إن غُيّرت الوحدة أو السقف، يُغيَّر هذا السطر ومعه سببه — لا الرقم وحده. */
 const gspan = Math.max(31.906 - 27.311, 30.34 - 27.738);
 const gres = Number((gspan / 1500).toFixed(8));
 check("statistics grid is coarsened for a governorate", gs.aggregation.resx === gres && gs.aggregation.resy === gres, "resx " + gs.aggregation.resx + " expected " + gres);
