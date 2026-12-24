@@ -106,10 +106,13 @@ export function pixelMetres(bbox, width, height) {
 }
 
 // Statistics do not need 10 m: a governorate at 10 m is over a billion pixels and the API refuses it.
+// resx/resy are in the bounds CRS, which here is degrees, NOT metres. Passing metres made the
+// first real call fail with "Pixel size of 66344.68 meters per pixel exceeds the limit 1500.00".
 export function statsRes(bbox) {
   const [w, s, e, n] = bbox;
-  const span = Math.max(e - w, n - s) * 111000; // degrees to metres, near enough for a sampling grid
-  return Math.max(10, Math.round(span / 1500));
+  const span = Math.max(e - w, n - s);        // degrees
+  const deg = Math.max(0.00009, span / 1500); // floor ~10 m, and at most ~1,500 px on the long edge
+  return Number(deg.toFixed(8));
 }
 
 export function monthRange(month) {
@@ -172,12 +175,19 @@ async function budgetLeft(env) {
 
 async function budgetSpend(env, pu) {
   if (!env.BUDGET) return;
-  const m = new Date().toISOString().slice(0, 7);
-  const used = parseInt((await env.BUDGET.get("cdse:" + m)) || "0", 10);
-  await env.BUDGET.put("cdse:" + m, String(used + 1), { expirationTtl: 40 * 24 * 3600 });
-  if (pu > 0) {
-    const spent = parseFloat((await env.BUDGET.get("pu:" + m)) || "0");
-    await env.BUDGET.put("pu:" + m, String(spent + pu), { expirationTtl: 40 * 24 * 3600 });
+  // KV allows one write per second to the same key and returns 429 beyond that, and the
+  // upstream call has already been paid for by the time we get here. Counting is
+  // best-effort: losing a count is better than turning a good image into a 500.
+  try {
+    const m = new Date().toISOString().slice(0, 7);
+    const used = parseInt((await env.BUDGET.get("cdse:" + m)) || "0", 10);
+    await env.BUDGET.put("cdse:" + m, String(used + 1), { expirationTtl: 40 * 24 * 3600 });
+    if (pu > 0) {
+      const spent = parseFloat((await env.BUDGET.get("pu:" + m)) || "0");
+      await env.BUDGET.put("pu:" + m, String(spent + pu), { expirationTtl: 40 * 24 * 3600 });
+    }
+  } catch (e) {
+    // swallow: the response matters, the counter does not
   }
 }
 
@@ -189,9 +199,11 @@ export function puSpent(upstream) {
   return Number.isFinite(v) ? v : 0;
 }
 
+const DEFAULT_ORIGINS = "https://ahmed-fox873.github.io";
+
 function corsHeaders(env, request) {
   const origin = request.headers.get("Origin") || "";
-  const allowed = (env.ALLOWED_ORIGINS || "").split(",").map((s) => s.trim()).filter(Boolean);
+  const allowed = (env.ALLOWED_ORIGINS || DEFAULT_ORIGINS).split(",").map((s) => s.trim()).filter(Boolean);
   const ok = allowed.length === 0 || allowed.includes(origin);
   return ok && origin ? { "access-control-allow-origin": origin, vary: "Origin" } : {};
 }
@@ -206,6 +218,22 @@ export default {
 
     const url = new URL(request.url);
     const kind = url.pathname.startsWith("/v1/ndvi-stats") ? "stats" : url.pathname === "/v1/ndvi" ? "image" : null;
+
+    // Health check. Without it a missing or misnamed KV binding looks exactly like a working one.
+    if (url.pathname === "/v1/status") {
+      const m = new Date().toISOString().slice(0, 7);
+      const body = {
+        ok: true,
+        version: "2026-12-24",
+        budgetBound: Boolean(env.BUDGET),
+        requestsThisMonth: env.BUDGET ? parseInt((await env.BUDGET.get("cdse:" + m)) || "0", 10) : null,
+        puThisMonth: env.BUDGET ? parseFloat((await env.BUDGET.get("pu:" + m)) || "0") : null,
+        maxMonthly: parseInt(env.MAX_MONTHLY || "8000", 10),
+        maxPu: parseInt(env.MAX_PU || "9000", 10),
+      };
+      return new Response(JSON.stringify(body), { status: 200, headers: { ...cors, "content-type": "application/json", "cache-control": "no-store" } });
+    }
+
     if (!kind) return new Response("not found", { status: 404, headers: cors });
 
     let q;

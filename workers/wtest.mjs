@@ -102,7 +102,12 @@ const giza = JSON.parse(calls.filter(c => c.url.includes("/process/v1")).pop().i
 check("governorate keeps its shape", giza.output.width === 512 && giza.output.height === 290, JSON.stringify(giza.output));
 const gizaStats = await handler(req("/v1/ndvi-stats?bbox=27.311,27.738,31.906,30.34&month=2025-06&size=512"), env, ctx);
 const gs = JSON.parse(calls.filter(c => c.url.includes("/statistics/v1")).pop().init.body);
-check("statistics grid is coarsened for a governorate", gs.aggregation.resx === 340, "resx " + gs.aggregation.resx);
+/* resx صار بالدرجات لأن bounds بـCRS84: القيمة = المدى/1500 بكسل على الضلع الأطول.
+   الاختبار يقيس الصيغة والثابت، لا رقمًا سحريًا من وحدة قديمة. */
+const gspan = Math.max(31.906 - 27.311, 30.34 - 27.738);
+const gres = Number((gspan / 1500).toFixed(8));
+check("statistics grid is coarsened for a governorate", gs.aggregation.resx === gres && gs.aggregation.resy === gres, "resx " + gs.aggregation.resx + " expected " + gres);
+check("stats grid stays inside the S2L2A pixel cap", gspan / gs.aggregation.resx <= 1501, "pixels on the long edge " + (gspan / gs.aggregation.resx).toFixed(1));
 check("stats carry pixelMetres", (await gizaStats.json()).pixelMetres > 500);
 check("dims: cairo", JSON.stringify(mod.dims([31.22,29.748,31.909,30.321],512)) === '{"width":512,"height":426}');
 
