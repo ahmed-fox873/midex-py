@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<kml xmlns="http://www.opengis.net/kml/2.2"><Document><name>multi.kml</name>
+<Placemark><name>قسم فيه فتحة</name><Polygon><outerBoundaryIs><LinearRing><coordinates>
+31.245,29.945,12 31.325,29.945,10 31.325,29.992,8 31.245,29.992,9 31.245,29.945,12</coordinates></LinearRing></outerBoundaryIs>
+<innerBoundaryIs><LinearRing><coordinates>31.28,29.96,0 31.29,29.96,0 31.29,29.97,0 31.28,29.97,0 31.28,29.96,0</coordinates></LinearRing></innerBoundaryIs>
+</Polygon></Placemark>
+<Placemark><name>قطعتان</name><MultiGeometry>
+<Polygon><outerBoundaryIs><LinearRing><coordinates>31.40,30.00,5 31.42,30.00,5 31.42,30.02,5 31.40,30.02,5 31.40,30.00,5</coordinates></LinearRing></outerBoundaryIs></Polygon>
+<Polygon><outerBoundaryIs><LinearRing><coordinates>31.45,30.00,5 31.47,30.00,5 31.47,30.02,5 31.45,30.02,5 31.45,30.00,5</coordinates></LinearRing></outerBoundaryIs></Polygon>
+</MultiGeometry></Placemark>
+</Document></kml>
