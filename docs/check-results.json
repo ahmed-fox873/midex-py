@@ -4,7 +4,7 @@
   "product": {
    "kind": "git",
    "repo": "/workspace/repo-fresh",
-   "commit": "833a584"
+   "commit": "6710346"
   },
   "data": {
    "B2": {
@@ -23,7 +23,7 @@
    }
   },
   "harness": "aa6d183eace9da6d",
-  "at": "2026-12-25T12:41:09+0200"
+  "at": "2026-12-25T12:45:32+0200"
  },
  "results": [
   {
@@ -76,7 +76,7 @@
     "buffer_segments": "default (128 بعد التصحيح؛ كان 64)",
     "note": "نطاق الدائرة 64 ضلعًا: مساحة المضلّع أقل من πr² بنسبة تُقاس لا تُقدَّر"
    },
-   "elapsed_s": 0.09
+   "elapsed_s": 0.1
   },
   {
    "id": "B2",
