@@ -1,0 +1,301 @@
+{
+ "version": 1,
+ "fingerprint": {
+  "product": {
+   "kind": "git",
+   "repo": "/workspace/repo-fresh",
+   "commit": "833a584"
+  },
+  "data": {
+   "B2": {
+    "tools/checks/fixtures/b2_worker_giza_2025-06.json": "ae3bab777034e7f3",
+    "tools/checks/fixtures/b2_second_giza_2025-06.json": "ec429353c56b5946"
+   }
+  },
+  "code": {
+   "B1": {
+    "harness": "aa6d183eace9da6d",
+    "impl": "a9c5d6a4203c9e93"
+   },
+   "B2": {
+    "harness": "aa6d183eace9da6d",
+    "impl": "1feff0e22e13cc84"
+   }
+  },
+  "harness": "aa6d183eace9da6d",
+  "at": "2026-12-25T12:41:09+0200"
+ },
+ "results": [
+  {
+   "id": "B1",
+   "place_en": "Synthetic 1 km square at the equator",
+   "answer_en": "area 1 km², a 1 km buffer around a point π km², two squares intersecting 0.25 km²",
+   "source": "closed-form geometry",
+   "tolerance": "±0.1%",
+   "spec_file": "docs/checks.json",
+   "status": "pass",
+   "ok": true,
+   "metrics": [
+    {
+     "metric": "square_km2",
+     "expected": 1.0,
+     "measured": 1.0,
+     "delta": 0.0,
+     "tolerance": "±0.1%",
+     "pass": true
+    },
+    {
+     "metric": "buffer_1km_km2",
+     "expected": 3.141593,
+     "measured": 3.140331,
+     "delta": 0.000402,
+     "tolerance": "±0.1%",
+     "pass": true
+    },
+    {
+     "metric": "intersection_km2",
+     "expected": 0.25,
+     "measured": 0.25,
+     "delta": 0.0,
+     "tolerance": "±0.1%",
+     "pass": true
+    }
+   ],
+   "tolerance_parsed": {
+    "kind": "rel",
+    "value": 0.001,
+    "raw": "±0.1%"
+   },
+   "fixtures": {},
+   "code": {
+    "harness": "aa6d183eace9da6d",
+    "impl": "a9c5d6a4203c9e93"
+   },
+   "evidence": {
+    "core_source": "publish/index.html MX.CORE_PY (النواة كما تُشحن)",
+    "buffer_segments": "default (128 بعد التصحيح؛ كان 64)",
+    "note": "نطاق الدائرة 64 ضلعًا: مساحة المضلّع أقل من πr² بنسبة تُقاس لا تُقدَّر"
+   },
+   "elapsed_s": 0.09
+  },
+  {
+   "id": "B2",
+   "place_en": "Giza, June 2025, Sentinel-2 L2A",
+   "answer_en": "the index mean and percentiles",
+   "source": "a stored second implementation on the same scene, plus the Copernicus statistics API",
+   "tolerance": "±0.01",
+   "spec_file": "docs/checks.json",
+   "status": "fail",
+   "ok": false,
+   "metrics": [
+    {
+     "metric": "mean",
+     "expected": 0.177776,
+     "measured": 0.165783,
+     "delta": 0.011993,
+     "tolerance": "±0.01",
+     "pass": false
+    },
+    {
+     "metric": "p10",
+     "expected": 0.074251,
+     "measured": 0.046707,
+     "delta": 0.027544,
+     "tolerance": "±0.01",
+     "pass": false
+    },
+    {
+     "metric": "p50",
+     "expected": 0.11436,
+     "measured": 0.10265,
+     "delta": 0.01171,
+     "tolerance": "±0.01",
+     "pass": false
+    },
+    {
+     "metric": "p90",
+     "expected": 0.42788,
+     "measured": 0.432401,
+     "delta": 0.004521,
+     "tolerance": "±0.01",
+     "pass": true
+    }
+   ],
+   "tolerance_parsed": {
+    "kind": "abs",
+    "value": 0.01,
+    "raw": "±0.01"
+   },
+   "fixtures": {
+    "tools/checks/fixtures/b2_worker_giza_2025-06.json": "ae3bab777034e7f3",
+    "tools/checks/fixtures/b2_second_giza_2025-06.json": "ec429353c56b5946"
+   },
+   "code": {
+    "harness": "aa6d183eace9da6d",
+    "impl": "1feff0e22e13cc84"
+   },
+   "evidence": {
+    "worker_response": {
+     "file": "tools/checks/fixtures/b2_worker_giza_2025-06.json",
+     "bbox": [
+      31.1,
+      29.95,
+      31.3,
+      30.1
+     ],
+     "month": "2025-06",
+     "valid_pixels": 196608,
+     "pixel_metres": 43,
+     "endpoint": "GET /v1/ndvi-stats?month=2025-06&bbox=31.10,29.95,31.30,30.10&size=512"
+    },
+    "second_implementation": {
+     "file": "tools/checks/fixtures/b2_second_giza_2025-06.json",
+     "scene": null,
+     "grid": [
+      384,
+      512
+     ],
+     "pipeline": "per-pixel least-cloud mosaic of 9 scenes (Earth Search COGs), SCL mask, numpy NDVI",
+     "valid_pixels": 196608
+    },
+    "diagnosis": [
+     "الصيغة واحدة في الاثنين: (NIR-RED)/(NIR+RED) مع قناع SCL {1,3,8,9,10}.",
+     "الـWorker يطلب mosaickingOrder=leastCC على شهر كامل؛ التنفيذ الثاني مشهد واحد.",
+     "على مشهد ٢٣ يونيو ٢٠٢٥ يقترب المتوسط (٠.١٦٨ مقابل ٠.١٦٦) وتبقى المئينات بعيدة.",
+     "لا يُعدّ NDVI جاهزًا حتى ينجح هذا الفحص على استجابة حقيقية."
+    ]
+   },
+   "elapsed_s": 0.0
+  },
+  {
+   "id": "B3",
+   "place_en": "Mansoura, July 2025",
+   "answer_en": "the vegetated share of the governorate area",
+   "source": "a stored classification plus ESA WorldCover",
+   "tolerance": "±3 نقاط",
+   "spec_file": "docs/checks.json",
+   "status": "unimplemented",
+   "why": "لا تنفيذ بعد: tools/checks/impl_b3.py غير موجود"
+  },
+  {
+   "id": "B4",
+   "place_en": "Synthetic DEM at a ten percent grade",
+   "answer_en": "slope 5.71°, aspect 90°, zero curvature, a known volume between surfaces",
+   "source": "closed-form",
+   "tolerance": "±0.01°",
+   "spec_file": "docs/checks.json",
+   "status": "unimplemented",
+   "why": "لا تنفيذ بعد: tools/checks/impl_b4.py غير موجود"
+  },
+  {
+   "id": "B5",
+   "place_en": "A wadi with a known outlet, Eastern Desert",
+   "answer_en": "basin area, longest flow path, stream network",
+   "source": "one stored GRASS and QGIS run",
+   "tolerance": "±2%",
+   "spec_file": "docs/checks.json",
+   "status": "unimplemented",
+   "why": "لا تنفيذ بعد: tools/checks/impl_b5.py غير موجود"
+  },
+  {
+   "id": "B6",
+   "place_en": "Alexandria, August 2025, Landsat 9",
+   "answer_en": "surface temperature in degrees",
+   "source": "a stored independent run plus a weather-station reading",
+   "tolerance": "±2 °C",
+   "spec_file": "docs/checks.json",
+   "status": "unimplemented",
+   "why": "لا تنفيذ بعد: tools/checks/impl_b6.py غير موجود"
+  },
+  {
+   "id": "B7",
+   "place_en": "Greater Cairo, 2015 against 2025",
+   "answer_en": "new built-up area",
+   "source": "two stored classifications plus a band from CAPMAS and World Bank reports",
+   "tolerance": "±15%",
+   "spec_file": "docs/checks.json",
+   "status": "unimplemented",
+   "why": "لا تنفيذ بعد: tools/checks/impl_b7.py غير موجود"
+  },
+  {
+   "id": "B8",
+   "place_en": "Cairo Tower, a known OpenStreetMap node",
+   "answer_en": "its coordinates and the distance to a second point",
+   "source": "GeographicLib reference values",
+   "tolerance": "±1 م",
+   "spec_file": "docs/checks.json",
+   "status": "unimplemented",
+   "why": "لا تنفيذ بعد: tools/checks/impl_b8.py غير موجود"
+  },
+  {
+   "id": "B9",
+   "place_en": "Cairo to Alexandria by road, a fixed date",
+   "answer_en": "road distance and travel time",
+   "source": "a stored OSRM reference",
+   "tolerance": "±5%",
+   "spec_file": "docs/checks.json",
+   "status": "unimplemented",
+   "why": "لا تنفيذ بعد: tools/checks/impl_b9.py غير موجود"
+  },
+  {
+   "id": "B10",
+   "place_en": "The SIDS and 911 datasets",
+   "answer_en": "global Moran's I, Gi*, LISA",
+   "source": "values published in PySAL and Esri documentation",
+   "tolerance": "±0.001",
+   "spec_file": "docs/checks.json",
+   "status": "unimplemented",
+   "why": "لا تنفيذ بعد: tools/checks/impl_b10.py غير موجود"
+  },
+  {
+   "id": "B11",
+   "place_en": "A field in Nubaria, July 2025",
+   "answer_en": "classification accuracy and kappa",
+   "source": "two hundred hand-labelled stored pixels",
+   "tolerance": "كابا 0.8 أو أعلى",
+   "spec_file": "docs/checks.json",
+   "status": "unimplemented",
+   "why": "لا تنفيذ بعد: tools/checks/impl_b11.py غير موجود"
+  },
+  {
+   "id": "B12",
+   "place_en": "Giza governorate, 2024",
+   "answer_en": "area per class, summing to the boundary area",
+   "source": "CAPMAS within a stated band, plus internal consistency",
+   "tolerance": "±10%",
+   "spec_file": "docs/checks.json",
+   "status": "unimplemented",
+   "why": "لا تنفيذ بعد: tools/checks/impl_b12.py غير موجود"
+  },
+  {
+   "id": "B13",
+   "place_en": "Cairo, 1981 to 2024",
+   "answer_en": "annual rainfall and solar irradiance",
+   "source": "the World Bank climate portal, EMA and PVGIS",
+   "tolerance": "±40% للأمطار، ±15% للإشعاع",
+   "spec_file": "docs/checks.json",
+   "status": "unimplemented",
+   "why": "لا تنفيذ بعد: tools/checks/impl_b13.py غير موجود"
+  },
+  {
+   "id": "B14",
+   "place_en": "The graduation project: renewable siting",
+   "answer_en": "site ranking",
+   "source": "the project's stored result",
+   "tolerance": "ارتباط رتبي 0.8 أو أعلى",
+   "spec_file": "docs/checks.json",
+   "status": "unimplemented",
+   "why": "لا تنفيذ بعد: tools/checks/impl_b14.py غير موجود"
+  },
+  {
+   "id": "B15",
+   "place_en": "A request written as one sentence",
+   "answer_en": "the same spec on every run, then a passing check",
+   "source": "fifty runs against the bench",
+   "tolerance": "خمسون من خمسين",
+   "spec_file": "docs/checks.json",
+   "status": "unimplemented",
+   "why": "لا تنفيذ بعد: tools/checks/impl_b15.py غير موجود"
+  }
+ ]
+}
