@@ -1,12 +1,12 @@
 {
  "generated": "2026-12-27",
- "total": 76,
+ "total": 86,
  "counts": {
   "runs": 34,
   "delivered": 22,
-  "not_yet": 20
+  "not_yet": 30
  },
- "percent_of_100": 44.7,
+ "percent_of_100": 39.5,
  "sources": {
   "indices": "Index Database, idb.uni-trier.de — 519 rows counted 2026-12-27",
   "qgis": "386 documented algorithms (QGIS 3.40 docs)",
@@ -84,6 +84,15 @@
     "not_yet": 2
    },
    "total": 2
+  },
+  "hardening": {
+   "title": "أسبوع التقسية",
+   "counts": {
+    "runs": 0,
+    "delivered": 0,
+    "not_yet": 10
+   },
+   "total": 10
   },
   "imagery": {
    "title": "مصدر الصور (Planetary Computer)",
@@ -599,6 +608,76 @@
    "title": "إكمال الرسم بالتعلم العميق",
    "state": "not_yet",
    "note": "قرار التكلفة والاستضافة أولًا"
+  },
+  {
+   "id": "hw.surface",
+   "section": "hardening",
+   "title": "كل تحليل وكل مؤشر، سحبًا عشوائيًا على أماكن عشوائية، بلا تكرار في التشغيل",
+   "state": "not_yet",
+   "note": "شرط المرور: دورتان كاملتان على السطح بلا فشل واحد"
+  },
+  {
+   "id": "hw.widths",
+   "section": "hardening",
+   "title": "كل عرض وكل تكبير وكل مقياس نص",
+   "state": "not_yet",
+   "note": "320/360/412/768/1024/1440/1920 · تكبير ٣-١٨ · نص ١٠٠/١٢٥/١٥٠٪: لا فيض ولا تسمية مقصوصة"
+  },
+  {
+   "id": "hw.providers",
+   "section": "hardening",
+   "title": "كل مزوّد يُفشل عمدًا، منفردًا ومجتمعًا",
+   "state": "not_yet",
+   "note": "بلا صور، بلا حدود، بلا مفتاح ذكاء، بلا شبكة: رفض مسمّى ولا رقم مخترع"
+  },
+  {
+   "id": "hw.inputs",
+   "section": "hardening",
+   "title": "كل إدخال خاطئ أو فارغ أو مكتوب بسرعة بخطأ إملائي أو سخيف",
+   "state": "not_yet",
+   "note": "لا انهيار؛ جواب مفهوم أو رفض بالاسم"
+  },
+  {
+   "id": "hw.external",
+   "section": "hardening",
+   "title": "كل نتيجة تُقارن بتنفيذ خارجي حيث يوجد",
+   "state": "not_yet",
+   "note": "shapely/pyproj/numpy/scipy/PySAL/sklearn/ogr — لا مقارنة بمخرجنا نفسه"
+  },
+  {
+   "id": "hw.regression",
+   "section": "hardening",
+   "title": "كل فشل يُصلح ويُضاف إلى مجموعة الانحدار ويُعاد التشغيل حتى يمرّ نظيفًا",
+   "state": "not_yet",
+   "note": "docs/random-cases.json ينمو ولا يُنقص"
+  },
+  {
+   "id": "hw.record",
+   "section": "hardening",
+   "title": "سجل مكتوب: ما فُحص، وما فشل، وما أُصلح، وما لم يُفحص",
+   "state": "not_yet",
+   "note": "docs/hardening-log.md في المستودع مع كل بناء"
+  },
+  {
+   "id": "hw.performance",
+   "section": "hardening",
+   "title": "تليفون على ٠.٥ ميغابت/ث",
+   "state": "not_yet",
+   "note": "الشاشة الأولى قابلة للاستخدام، ولا مشهد كامل يُنزَّل"
+  },
+  {
+   "id": "hw.a11y",
+   "section": "hardening",
+   "title": "لوحة المفاتيح وقارئ الشاشة والتباين",
+   "state": "not_yet",
+   "note": "كل عنصر يُوصَل باللوحة، وتسميات مقروءة، وتباين AA"
+  },
+  {
+   "id": "hw.dates",
+   "section": "hardening",
+   "title": "١٠٠/١٠٠ تُعلن في نهاية الأسبوع لا في نهايته البناء",
+   "state": "not_yet",
+   "note": "الأسبوع أول مارس ٢٠٢٧؛ الإعلان بعده"
   },
   {
    "id": "pc.stac",
