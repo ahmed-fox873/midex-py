@@ -1,17 +1,17 @@
 {
- "generated": "2026-12-27T00:11:37+0200",
+ "generated": "2026-12-27T00:17:59+0200",
  "url": "https://ahmed-fox873.github.io/midex-py/",
- "build": "v28f03b9c · build 2026-12-26 21:58 UTC · content 28f03b9c",
- "seed": 23053,
- "seconds": 36.3,
+ "build": "vdeadf928 · build 2026-12-26 22:13 UTC · content deadf928",
+ "seed": 23435,
+ "seconds": 36.1,
  "draws": 6,
  "summary": {
-  "pass": 0,
-  "fail": 6,
+  "pass": 4,
+  "fail": 2,
   "by_outcome": {
-   "asked_analysis": 1,
    "asked_features": 1,
-   "message": 4
+   "message": 1,
+   "refused": 4
   }
  },
  "rows": [
@@ -23,10 +23,10 @@
    "place": "لندن",
    "place_kind": "abroad",
    "request": "كريبنج للصيدليات في لندن",
-   "outcome": "asked_analysis",
-   "verdict": "fail",
-   "why": "سأل «أي تحليل» بدل تسمية التحليل الذي طلبه",
-   "screen": "أي تحليل تريد؟ العدد والمساحة والكثافة · عدّ داخل مسافة · أقرب معلم. اكتبها في طلبك أعلاه وسأكمله."
+   "outcome": "refused",
+   "verdict": "pass",
+   "why": "رفض بالاسم",
+   "screen": "التوليد السطحي (كريبنج) · Kriging interpolation يبني سطوحًا من نقاط بوزن إحصائي ويحتاج مكتبة جيوإحصاء؛ لا توجد هنا. مشروع QGIS (.qgz) مشروع ArcGIS Pro (.zip)"
   },
   {
    "n": 2,
@@ -36,10 +36,10 @@
    "place": "الدقي",
    "place_kind": "normal",
    "request": "تصنيف صورة الدقي",
-   "outcome": "message",
-   "verdict": "fail",
-   "why": "لم يسمِّ التحليل: message",
-   "screen": ""
+   "outcome": "refused",
+   "verdict": "pass",
+   "why": "رفض بالاسم",
+   "screen": "التصنيف المراقَب لصورة · Supervised classification يحتاج صورة متعددة النطاقات وعينات تدريب ومصنّفًا يقرأ كل بكسل؛ لا يعمل في المتصفح. مشروع QGIS (.qgz) مشروع ArcGIS Pro (.zip)"
   },
   {
    "n": 3,
@@ -62,10 +62,10 @@
    "place": "الزمالك",
    "place_kind": "normal",
    "request": "تحليل شبكة الطرق في الزمالك",
-   "outcome": "message",
-   "verdict": "fail",
-   "why": "لم يسمِّ التحليل: message",
-   "screen": ""
+   "outcome": "refused",
+   "verdict": "pass",
+   "why": "رفض بالاسم",
+   "screen": "تحليل شبكة الطرق · Network analysis يحتاج شبكة طرق قابلة للتوجيه (حواف وأطوال واتجاهات) ومحرّك مسارات يعمل على الشبكة كلها؛ لا يوجد محرّك كهذا في صفحة ويب. مشروع QGIS (.qgz) مشروع "
   },
   {
    "n": 5,
@@ -88,10 +88,10 @@
    "place": "المعادي",
    "place_kind": "normal",
    "request": "موران العالمي للمدارس في المعادي",
-   "outcome": "message",
-   "verdict": "fail",
-   "why": "لم يسمِّ التحليل: message",
-   "screen": ""
+   "outcome": "refused",
+   "verdict": "pass",
+   "why": "رفض بالاسم",
+   "screen": "موران العالمي (الارتباط المكاني) · Global Moran's I يحتاج مصفوفة أوزان مكانية بين كل زوج معالم وحسابًا على المصفوفة كلها؛ QGIS لا يشحنه أصلًا، وArcGIS يشحنه. مشروع QGIS (.qgz) مشرو"
   }
  ]
 }

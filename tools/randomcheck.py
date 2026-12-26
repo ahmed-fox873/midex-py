@@ -82,6 +82,8 @@ def classify(out):
         return "result", low
     if tag == "STATE":
         return ("refused" if any(k in low for k in REFUSE) else "failed"), low
+    if tag == "STATE":
+        return ("refused" if any(k in low for k in REFUSE) else "failed"), low
     if any(k in low for k in ASK_ANALYSIS):
         return "asked_analysis", low
     if any(k in low for k in ASK_FEATURE):
@@ -145,8 +147,9 @@ RUN_JS = '''(async()=>{const s=(ms)=>new Promise(r=>setTimeout(r,ms));
  for(let k=0;k<80;k++){await s(500); if(!document.getElementById("result").hidden||!document.getElementById("state").hidden||!document.getElementById("question").hidden)break;}
  await s(600);
  const r=document.getElementById("result"), st=document.getElementById("state"), q=document.getElementById("question");
+ if(!st.hidden) return "STATE|"+st.innerText.replace(/\\s+/g," ").slice(0,140);
  if(!r.hidden) return "RESULT|"+r.innerText.replace(/\\s+/g," ").slice(0,140);
- if(!q.hidden) return "MESSAGE|"+q.innerText.replace(/\\s+/g," ").slice(0,180);
+ if(!q.hidden && q.innerText.trim()) return "MESSAGE|"+q.innerText.replace(/\\s+/g," ").slice(0,180);
  return "STATE|"+st.innerText.replace(/\\s+/g," ").slice(0,140);})()'''
 
 
