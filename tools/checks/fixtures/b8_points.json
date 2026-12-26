@@ -1,0 +1,16 @@
+{
+ "note": "B8 points from Nominatim (the site's own source), with each OSM id",
+ "fetched": "2026-12-26",
+ "a": {
+  "name": "Cairo Tower",
+  "lat": 30.0460136,
+  "lon": 31.2243131,
+  "osm": "way/767933342"
+ },
+ "b": {
+  "name": "Great Pyramid of Giza",
+  "lat": 29.9791647,
+  "lon": 31.1342133,
+  "osm": "way/4420397"
+ }
+}
