@@ -121,10 +121,14 @@ def verify(deadline):
             ok = False; problems.append("root fetch: %s" % e)
         for rel in DOCS:
             try:
-                st, body = fetch(SITE + rel)
-                last[rel] = (st, len(body))
+                st, body = fetch(SITE + rel + "?cb=%d" % int(time.time()))
+                want_sha = hashlib.sha256(open(os.path.join(REPO, rel), "rb").read()).hexdigest()[:12]
+                got_sha = hashlib.sha256(body).hexdigest()[:12]
+                last[rel] = (st, len(body), got_sha == want_sha)
                 if st != 200 or len(body) < 20:
                     ok = False; problems.append("%s -> %s (%d bytes)" % (rel, st, len(body)))
+                elif got_sha != want_sha:
+                    ok = False; problems.append("%s served a stale body (%s != %s)" % (rel, got_sha, want_sha))
             except urllib.error.HTTPError as e:
                 ok = False; last[rel] = e.code; problems.append("%s -> HTTP %s" % (rel, e.code))
             except Exception as e:
