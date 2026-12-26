@@ -121,17 +121,24 @@ def main():
         site = json.loads(val) if val else {"ok": False, "text": "no value", "subj": 0, "anch": 0}
         rel = tags.get("amenity") == "place_of_worship"
         op, err = overpass_count(bbox, tags, "muslim" if rel else None)
-        says_none = (not site["ok"]) or ("لا يوجد" in site["text"]) or ("لا بيانات" in site["text"])
+        # «تعذّر» ليست «لا يوجد»: الموقع حين يعجز عن الجلب يقول ذلك صراحةً، ولا
+        # يُحسب ذلك غيابًا كاذبًا. الحارس يحاسب الادّعاء لا العجز.
+        fetch_failed = (not site["ok"]) and (("تعذّر" in site["text"]) or ("الخدمة" in site["text"]) or ("أعد المحاولة" in site["text"]))
+        says_none = ("لا يوجد" in site["text"]) or ("لا بيانات" in site["text"]) or ((not site["ok"]) and not fetch_failed)
         bad = says_none and (op or 0) > 0
+        if fetch_failed:
+            verdict = "fetch"
+        else:
+            verdict = "fail" if bad else "pass"
         rows.append({"request": q, "place": name, "country": country, "family": family,
                      "site_ok": site["ok"], "site_text": site["text"],
                      "site_subject": site["subj"], "site_anchor": site["anch"],
                      "overpass": op, "overpass_error": err,
-                     "verdict": "fail" if bad else "pass"})
+                     "verdict": verdict})
         if bad:
             fails.append(rows[-1])
-        print("%-4s %-22s %-10s site=%-5s subj=%-4d overpass=%s" % (
-            "FAIL" if bad else "PASS", q[:22], name, site["ok"], site["subj"], op))
+        print("%-5s %-22s %-10s site=%-5s subj=%-4d overpass=%s" % (
+            verdict.upper(), q[:22], name, site["ok"], site["subj"], op))
 
     doc = {"generated": time.strftime("%Y-%m-%dT%H:%M:%S%z"), "url": args.url, "seed": seed,
            "draws": len(rows), "fail": len(fails), "rows": rows}

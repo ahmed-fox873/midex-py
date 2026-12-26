@@ -147,6 +147,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--no-push", action="store_true")
     ap.add_argument("--timeout", type=int, default=300)
+    ap.add_argument("--no-guard", action="store_true", help="تخطّي حارس الغياب الكاذب (للطوارئ فقط)")
     a = ap.parse_args()
     if not os.path.isdir(PUBLISH):
         raise SystemExit("no publish dir")
@@ -156,6 +157,18 @@ def main():
     sync_docs()
     sync_tools()
     commit_push(not a.no_push)
+    # حارس الغياب الكاذب: قبل أن يُعلن النشر، اسأل Overpass نفس السؤال على أماكن
+    # عشوائية. «لا يوجد» على بيانات موجودة أسوأ من رقم خاطئ، فلا يمرّ بصمت.
+    if not a.no_guard and not a.no_push:
+        print("zeroguard: checking for false absences")
+        g = subprocess.run(["python3", os.path.join(HERE, "zeroguard.py"), "--draws", "3"],
+                           capture_output=True, text=True)
+        tail = [ln for ln in g.stdout.strip().split("\n") if ln.strip()][-4:]
+        for ln in tail:
+            print("  " + ln)
+        if g.returncode != 0:
+            print("zeroguard FAILED: the site said \"none\" where Overpass has features")
+            return 1
     if a.no_push:
         print("— push skipped, not verifying live")
         return 0
