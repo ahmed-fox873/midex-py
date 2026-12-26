@@ -1,0 +1,65 @@
+{
+ "updated": "2026-12-27T00:11:37+0200",
+ "cases": [
+  {
+   "request": "كريبنج للصيدليات في لندن",
+   "analysis_id": "u:interpolation",
+   "analysis": "كريبنج للصيدليات في لندن",
+   "supported": false,
+   "place": "لندن",
+   "place_kind": "abroad",
+   "why": "سأل «أي تحليل» بدل تسمية التحليل الذي طلبه",
+   "first_seen": "2026-12-27"
+  },
+  {
+   "request": "تصنيف صورة الدقي",
+   "analysis_id": "u:classification",
+   "analysis": "تصنيف صورة الدقي",
+   "supported": false,
+   "place": "الدقي",
+   "place_kind": "normal",
+   "why": "لم يسمِّ التحليل: message",
+   "first_seen": "2026-12-27"
+  },
+  {
+   "request": "الوسيط المكاني للمدارس في المنصورة",
+   "analysis_id": "s:mediancentre",
+   "analysis": "الوسيط المكاني للمدارس في المنصورة",
+   "supported": true,
+   "place": "المنصورة",
+   "place_kind": "normal",
+   "why": "لم يُحسب: message",
+   "first_seen": "2026-12-27"
+  },
+  {
+   "request": "تحليل شبكة الطرق في الزمالك",
+   "analysis_id": "u:network",
+   "analysis": "تحليل شبكة الطرق في الزمالك",
+   "supported": false,
+   "place": "الزمالك",
+   "place_kind": "normal",
+   "why": "لم يسمِّ التحليل: message",
+   "first_seen": "2026-12-27"
+  },
+  {
+   "request": "تغطية المدارس في أسوان",
+   "analysis_id": "s:coverage",
+   "analysis": "تغطية المدارس في أسوان",
+   "supported": true,
+   "place": "أسوان",
+   "place_kind": "normal",
+   "why": "لم يُحسب: asked_features",
+   "first_seen": "2026-12-27"
+  },
+  {
+   "request": "موران العالمي للمدارس في المعادي",
+   "analysis_id": "u:moran",
+   "analysis": "موران العالمي للمدارس في المعادي",
+   "supported": false,
+   "place": "المعادي",
+   "place_kind": "normal",
+   "why": "لم يسمِّ التحليل: message",
+   "first_seen": "2026-12-27"
+  }
+ ]
+}
