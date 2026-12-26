@@ -4,12 +4,15 @@
   "product": {
    "kind": "git",
    "repo": "/workspace/repo-fresh",
-   "commit": "6a31007"
+   "commit": "028cbb1"
   },
   "data": {
    "B2": {
     "tools/checks/fixtures/b2_second_giza_2025-06.json": "a8baab91b302676b",
     "tools/checks/fixtures/b2_window_probe.json": "missing"
+   },
+   "B8": {
+    "tools/checks/fixtures/b8_points.json": "6e1e169266142fe6"
    }
   },
   "code": {
@@ -20,10 +23,14 @@
    "B2": {
     "harness": "aa6d183eace9da6d",
     "impl": "97835976f3cdc4b3"
+   },
+   "B8": {
+    "harness": "aa6d183eace9da6d",
+    "impl": "d1a548ef1b13f439"
    }
   },
   "harness": "aa6d183eace9da6d",
-  "at": "2026-12-26T14:52:27+0200"
+  "at": "2026-12-26T14:53:41+0200"
  },
  "results": [
   {
@@ -168,7 +175,7 @@
      "p10 هو أكبر فرق متبقٍّ (٠.٠٠٧٥)، وسببه هندسة الشبكة وإعادة العيّنات لا قاعدة القناع."
     ]
    },
-   "elapsed_s": 2.83
+   "elapsed_s": 1.59
   },
   {
    "id": "B3",
@@ -227,8 +234,54 @@
    "source": "GeographicLib reference values",
    "tolerance": "±1 م",
    "spec_file": "docs/checks.json",
-   "status": "unimplemented",
-   "why": "لا تنفيذ بعد: tools/checks/impl_b8.py غير موجود"
+   "status": "fail",
+   "ok": false,
+   "metrics": [
+    {
+     "metric": "distance_m",
+     "expected": 11422.334,
+     "measured": 11424.292,
+     "delta": 1.958,
+     "tolerance": "±1",
+     "pass": false
+    }
+   ],
+   "tolerance_parsed": {
+    "kind": "abs",
+    "value": 1.0,
+    "raw": "±1"
+   },
+   "fixtures": {
+    "tools/checks/fixtures/b8_points.json": "6e1e169266142fe6"
+   },
+   "code": {
+    "harness": "aa6d183eace9da6d",
+    "impl": "d1a548ef1b13f439"
+   },
+   "evidence": {
+    "points": {
+     "a": {
+      "name": "Cairo Tower",
+      "lat": 30.0460136,
+      "lon": 31.2243131,
+      "osm": "way/767933342"
+     },
+     "b": {
+      "name": "Great Pyramid of Giza",
+      "lat": 29.9791647,
+      "lon": 31.1342133,
+      "osm": "way/4420397"
+     }
+    },
+    "measured_by": "MX.CORE_PY hav() من الصفحة المبنية (كرة R=6371008.8)",
+    "expected_by": "pyproj.Geod(ellps=WGS84) — GeographicLib",
+    "why_it_fails": "المسافة كروية في المنتج ومجسّمية في المرجع؛ الفرق ١.٩٥٨ م على ١١.٤ كم (٠.٠١٧٪)، ويكبر خطيًّا مع المسافة.",
+    "fix_options": [
+     "تحويل النواة إلى مسافة مجسّمية (Vincenty/GeographicLib) في بايثون وجافاسكربت معًا — يمسّ كل التحليلات، ويحتاج إعادة قياس كل الأرقام.",
+     "إبقاء الكرة وإعلانها في اللوحة كحدّ معروف (كرة R=6371008.8، خطأ حتى ٠.٣٪) — لا يمسّ الأرقام لكنه لا يمرّ بالفحص."
+    ]
+   },
+   "elapsed_s": 0.04
   },
   {
    "id": "B9",
