@@ -1,16 +1,15 @@
 {
- "generated": "2026-12-27T00:17:59+0200",
+ "generated": "2026-12-27T00:33:09+0200",
  "url": "https://ahmed-fox873.github.io/midex-py/",
- "build": "vdeadf928 · build 2026-12-26 22:13 UTC · content deadf928",
- "seed": 23435,
- "seconds": 36.1,
+ "build": "ve7e32408 · build 2026-12-26 22:30 UTC · content e7e32408",
+ "seed": 24345,
+ "seconds": 36.4,
  "draws": 6,
  "summary": {
   "pass": 4,
   "fail": 2,
   "by_outcome": {
-   "asked_features": 1,
-   "message": 1,
+   "message": 2,
    "refused": 4
   }
  },
@@ -74,11 +73,11 @@
    "supported": true,
    "place": "أسوان",
    "place_kind": "normal",
-   "request": "تغطية المدارس في أسوان",
-   "outcome": "asked_features",
+   "request": "تغطية المدارس بالصيدليات في أسوان",
+   "outcome": "message",
    "verdict": "fail",
-   "why": "لم يُحسب: asked_features",
-   "screen": "تغطية أي معالم؟ مدارس، مساجد، صيدليات، مستشفيات؟ اكتبها في طلبك أعلاه وسأكمله."
+   "why": "لم يُحسب: message",
+   "screen": "أي «أسوان»؟ أسوان، مصر"
   },
   {
    "n": 6,

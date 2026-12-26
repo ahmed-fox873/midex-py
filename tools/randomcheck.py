@@ -158,13 +158,20 @@ def reload(ws, url):
     time.sleep(4.5)
 
 
-def run_one(ws, request):
+def run_one(ws, request, tries=2):
+    """قراءة الصفحة قد تعود فارغة إذا كان التبويب لا يزال يُحمّل: تُعاد مرة
+    واحدة قبل أن تُسجَّل حالة، فلا يُقرأ بطء الشبكة كأنه فشل في المنتج."""
     js = RUN_JS.replace("__Q__", json.dumps(request))
-    r = ws.call("Runtime.evaluate", {"expression": js, "awaitPromise": True, "returnByValue": True, "timeout": 120000})
-    res = r.get("result", {})
-    if res.get("exceptionDetails"):
-        return "EXC|" + str(res["exceptionDetails"])[:150]
-    return res.get("result", {}).get("value") or "EXC|no value"
+    for k in range(tries):
+        r = ws.call("Runtime.evaluate", {"expression": js, "awaitPromise": True, "returnByValue": True, "timeout": 120000})
+        res = r.get("result", {})
+        if res.get("exceptionDetails"):
+            return "EXC|" + str(res["exceptionDetails"])[:150]
+        val = res.get("result", {}).get("value")
+        if val:
+            return val
+        time.sleep(2)
+    return "EXC|no value"
 
 
 def main():

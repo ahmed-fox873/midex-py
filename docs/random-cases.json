@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-27T00:17:59+0200",
+ "updated": "2026-12-27T00:33:09+0200",
  "cases": [
   {
    "request": "كريبنج للصيدليات في لندن",
@@ -8,7 +8,7 @@
    "supported": false,
    "place": "لندن",
    "place_kind": "abroad",
-   "why": "سأل «أي تحليل» بدل تسمية التحليل الذي طلبه",
+   "why": "لم يسمِّ التحليل: message",
    "first_seen": "2026-12-27",
    "fixed": "2026-12-27"
   },
@@ -45,13 +45,13 @@
    "fixed": "2026-12-27"
   },
   {
-   "request": "تغطية المدارس في أسوان",
+   "request": "تغطية المدارس بالصيدليات في أسوان",
    "analysis_id": "s:coverage",
    "analysis": "تغطية المدارس في أسوان",
    "supported": true,
    "place": "أسوان",
    "place_kind": "normal",
-   "why": "لم يُحسب: asked_features",
+   "why": "لم يُحسب: message",
    "first_seen": "2026-12-27"
   },
   {
