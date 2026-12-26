@@ -1,0 +1,632 @@
+{
+ "generated": "2026-12-27",
+ "total": 76,
+ "counts": {
+  "runs": 34,
+  "delivered": 22,
+  "not_yet": 20
+ },
+ "percent_of_100": 44.7,
+ "sources": {
+  "indices": "Index Database, idb.uni-trier.de — 519 rows counted 2026-12-27",
+  "qgis": "386 documented algorithms (QGIS 3.40 docs)",
+  "arcgis": "approximately 2,000 geoprocessing tools (doc.esri.com; Esri blog 2024-06-03)"
+ },
+ "sections": {
+  "indices": {
+   "title": "الفهارس الطيفية",
+   "counts": {
+    "runs": 1,
+    "delivered": 9,
+    "not_yet": 3
+   },
+   "total": 13
+  },
+  "vector": {
+   "title": "تحليلات المتجهات في المتصفح",
+   "counts": {
+    "runs": 16,
+    "delivered": 0,
+    "not_yet": 0
+   },
+   "total": 16
+  },
+  "tools": {
+   "title": "ما يُسلَّم مشروعًا لـ QGIS وArcGIS Pro",
+   "counts": {
+    "runs": 0,
+    "delivered": 13,
+    "not_yet": 2
+   },
+   "total": 15
+  },
+  "ai": {
+   "title": "الذكاء الاصطناعي",
+   "counts": {
+    "runs": 3,
+    "delivered": 0,
+    "not_yet": 2
+   },
+   "total": 5
+  },
+  "design": {
+   "title": "التصميم",
+   "counts": {
+    "runs": 6,
+    "delivered": 0,
+    "not_yet": 2
+   },
+   "total": 8
+  },
+  "security": {
+   "title": "الأمن",
+   "counts": {
+    "runs": 5,
+    "delivered": 0,
+    "not_yet": 3
+   },
+   "total": 8
+  },
+  "whatsnew": {
+   "title": "تبويب كل جديد",
+   "counts": {
+    "runs": 0,
+    "delivered": 0,
+    "not_yet": 5
+   },
+   "total": 5
+  },
+  "named": {
+   "title": "الأدوات التي سمّاها",
+   "counts": {
+    "runs": 0,
+    "delivered": 0,
+    "not_yet": 2
+   },
+   "total": 2
+  },
+  "imagery": {
+   "title": "مصدر الصور (Planetary Computer)",
+   "counts": {
+    "runs": 3,
+    "delivered": 0,
+    "not_yet": 1
+   },
+   "total": 4
+  }
+ },
+ "items": [
+  {
+   "id": "idx.ndvi",
+   "section": "indices",
+   "title": "NDVI — الغطاء النباتي",
+   "state": "runs",
+   "note": "يعمل عبر عامل CDSE، ومعه سطر مصدره"
+  },
+  {
+   "id": "idx.savi",
+   "section": "indices",
+   "title": "SAVI — نبات معدَّل للتربة",
+   "state": "delivered",
+   "note": "المعادلة في جدول العامل؛ العرض في المتصفح بعد"
+  },
+  {
+   "id": "idx.msavi",
+   "section": "indices",
+   "title": "MSAVI",
+   "state": "delivered",
+   "note": "المعادلة موثّقة؛ العرض بعد"
+  },
+  {
+   "id": "idx.osavi",
+   "section": "indices",
+   "title": "OSAVI",
+   "state": "delivered",
+   "note": "المعادلة موثّقة؛ العرض بعد"
+  },
+  {
+   "id": "idx.mtvi2",
+   "section": "indices",
+   "title": "MTVI2",
+   "state": "delivered",
+   "note": "ثلاثة نطاقات، المعادلة موثّقة"
+  },
+  {
+   "id": "idx.mcari2",
+   "section": "indices",
+   "title": "MCARI2",
+   "state": "delivered",
+   "note": "ثلاثة نطاقات، المعادلة موثّقة"
+  },
+  {
+   "id": "idx.mndwi",
+   "section": "indices",
+   "title": "MNDWI — المياه",
+   "state": "delivered",
+   "note": "B03/B11"
+  },
+  {
+   "id": "idx.ndbi",
+   "section": "indices",
+   "title": "NDBI — العمران",
+   "state": "delivered",
+   "note": "B11/B08"
+  },
+  {
+   "id": "idx.nbr",
+   "section": "indices",
+   "title": "NBR — الحرائق",
+   "state": "delivered",
+   "note": "B08/B12"
+  },
+  {
+   "id": "idx.bais2",
+   "section": "indices",
+   "title": "BAIS2 — المساحة المحروقة",
+   "state": "delivered",
+   "note": "خمسة نطاقات"
+  },
+  {
+   "id": "idx.ndmi",
+   "section": "indices",
+   "title": "NDMI — رطوبة النبات",
+   "state": "not_yet",
+   "note": "B08/B11 متاحة؛ المعادلة لم تُدقّق بعد"
+  },
+  {
+   "id": "idx.ndsi",
+   "section": "indices",
+   "title": "NDSI — الثلج",
+   "state": "not_yet",
+   "note": "مصر لا ثلج فيها؛ لا حالة اختبار حقيقية"
+  },
+  {
+   "id": "idx.idb-rest",
+   "section": "indices",
+   "title": "بقية فهارس IDB (519 صفًّا)",
+   "state": "not_yet",
+   "note": "٥١٩ مؤشرًا موثّقًا؛ المنفَّذ ١٢، والباقي يحتاج نطاقات أو معادلات لم تُدقّق"
+  },
+  {
+   "id": "vec.density",
+   "section": "vector",
+   "title": "الكثافة",
+   "state": "runs",
+   "note": "طريقتان متفقان على بيانات حقيقية"
+  },
+  {
+   "id": "vec.buffer",
+   "section": "vector",
+   "title": "النطاقات",
+   "state": "runs",
+   "note": "قُرئ من الطلب كما يُكتب"
+  },
+  {
+   "id": "vec.nearest",
+   "section": "vector",
+   "title": "أقرب معلم",
+   "state": "runs",
+   "note": "تحقق بمسافة جيوديسية مستقلة"
+  },
+  {
+   "id": "vec.count_within",
+   "section": "vector",
+   "title": "عدّ داخل مسافة",
+   "state": "runs",
+   "note": "طريقتان"
+  },
+  {
+   "id": "vec.coverage",
+   "section": "vector",
+   "title": "التغطية",
+   "state": "runs",
+   "note": "دوران مسمّيان"
+  },
+  {
+   "id": "vec.matrix",
+   "section": "vector",
+   "title": "مصفوفة المسافات",
+   "state": "runs",
+   "note": "طريقتان"
+  },
+  {
+   "id": "vec.grid",
+   "section": "vector",
+   "title": "الشبكة",
+   "state": "runs",
+   "note": "خلية معلنة"
+  },
+  {
+   "id": "vec.kde",
+   "section": "vector",
+   "title": "كثافة النواة",
+   "state": "runs",
+   "note": "مقارنة بـscipy"
+  },
+  {
+   "id": "vec.hotspot",
+   "section": "vector",
+   "title": "Gi* النقاط الساخنة",
+   "state": "runs",
+   "note": "مقارنة بـPySAL esda"
+  },
+  {
+   "id": "vec.cluster",
+   "section": "vector",
+   "title": "DBSCAN",
+   "state": "runs",
+   "note": "مقارنة بـsklearn"
+  },
+  {
+   "id": "vec.hull",
+   "section": "vector",
+   "title": "المحيط المحدب",
+   "state": "runs",
+   "note": "مساحة تُقارن بمضلّع"
+  },
+  {
+   "id": "vec.central",
+   "section": "vector",
+   "title": "المركز المتوسط",
+   "state": "runs",
+   "note": "طريقتان"
+  },
+  {
+   "id": "vec.mediancentre",
+   "section": "vector",
+   "title": "الوسيط المكاني",
+   "state": "runs",
+   "note": "Weiszfeld مقابل تحسين شبكي — يتوقف عند اختلافهما"
+  },
+  {
+   "id": "vec.ellipse",
+   "section": "vector",
+   "title": "القطع الناقص المعياري",
+   "state": "runs",
+   "note": "قيم ذاتية"
+  },
+  {
+   "id": "vec.nnindex",
+   "section": "vector",
+   "title": "مؤشر أقرب جار",
+   "state": "runs",
+   "note": "حافة مصحّحة"
+  },
+  {
+   "id": "vec.direction",
+   "section": "vector",
+   "title": "الاتجاه",
+   "state": "runs",
+   "note": "دائرة كاملة لا نصف"
+  },
+  {
+   "id": "tool.network",
+   "section": "tools",
+   "title": "تحليل شبكة الطرق",
+   "state": "delivered",
+   "note": "qgis:serviceareafromlayer + Service Area"
+  },
+  {
+   "id": "tool.watershed",
+   "section": "tools",
+   "title": "المستجمعات المائية",
+   "state": "delivered",
+   "note": "grass:r.watershed + Watershed"
+  },
+  {
+   "id": "tool.slope",
+   "section": "tools",
+   "title": "الانحدار من DEM",
+   "state": "delivered",
+   "note": "gdal:slope + Slope"
+  },
+  {
+   "id": "tool.viewshed",
+   "section": "tools",
+   "title": "خط النظر (الرادار)",
+   "state": "delivered",
+   "note": "grass:r.viewshed + Viewshed"
+  },
+  {
+   "id": "tool.costdistance",
+   "section": "tools",
+   "title": "مسافة التكلفة",
+   "state": "delivered",
+   "note": "grass:r.cost + CostDistance"
+  },
+  {
+   "id": "tool.moran",
+   "section": "tools",
+   "title": "موران العالمي",
+   "state": "delivered",
+   "note": "سكربت QGIS + SpatialAutocorrelation"
+  },
+  {
+   "id": "tool.lisa",
+   "section": "tools",
+   "title": "LISA",
+   "state": "delivered",
+   "note": "سكربت QGIS + Cluster and Outlier"
+  },
+  {
+   "id": "tool.classification",
+   "section": "tools",
+   "title": "التصنيف المراقَب",
+   "state": "delivered",
+   "note": "grass:i.maxlik + TrainMaximumLikelihood"
+  },
+  {
+   "id": "tool.interpolation",
+   "section": "tools",
+   "title": "الكريبنج",
+   "state": "delivered",
+   "note": "qgis:idwinterpolation + Kriging"
+  },
+  {
+   "id": "tool.suitability",
+   "section": "tools",
+   "title": "الملاءمة الموزونة",
+   "state": "delivered",
+   "note": "rastercalculator + WeightedOverlay"
+  },
+  {
+   "id": "tool.zonal",
+   "section": "tools",
+   "title": "إحصاءات المناطق",
+   "state": "delivered",
+   "note": "native:zonalstatisticsfb + ZonalStatisticsAsTable"
+  },
+  {
+   "id": "tool.lidar",
+   "section": "tools",
+   "title": "سحابة النقاط",
+   "state": "delivered",
+   "note": "pdal:info + LASDatasetToRaster"
+  },
+  {
+   "id": "tool.contour",
+   "section": "tools",
+   "title": "خطوط الكنتور",
+   "state": "delivered",
+   "note": "gdal:contour + Contour"
+  },
+  {
+   "id": "tool.qgis-rest",
+   "section": "tools",
+   "title": "بقية خوارزميات QGIS (386)",
+   "state": "not_yet",
+   "note": "٣٨٦ موثّقة؛ المسارات المبنيّة ١٣، والباقي بلا قالب بعد"
+  },
+  {
+   "id": "tool.arc-rest",
+   "section": "tools",
+   "title": "بقية أدوات ArcGIS Pro (~2000)",
+   "state": "not_yet",
+   "note": "~٢٠٠٠ أداة؛ المسارات المبنيّة ١٣، والباقي بلا قالب بعد"
+  },
+  {
+   "id": "ai.understand",
+   "section": "ai",
+   "title": "فهم الطلب بالعربية",
+   "state": "runs",
+   "note": "MX.ai.plan أولًا، والقواعد بديل معلن"
+  },
+  {
+   "id": "ai.choose",
+   "section": "ai",
+   "title": "اختيار التحليل",
+   "state": "runs",
+   "note": "يمرّر family؛ وتسمية الأداة من MX.TOOLS"
+  },
+  {
+   "id": "ai.repair",
+   "section": "ai",
+   "title": "إصلاح الكود الفاشل",
+   "state": "not_yet",
+   "note": "المصلّح قواعدي (codegen2) لا نموذج"
+  },
+  {
+   "id": "ai.explain",
+   "section": "ai",
+   "title": "شرح النتيجة",
+   "state": "not_yet",
+   "note": "لم يُبنَ بعد"
+  },
+  {
+   "id": "ai.key",
+   "section": "ai",
+   "title": "المفتاح يبقى في المتصفح",
+   "state": "runs",
+   "note": "localStorage ولا يمرّ بخوادمنا"
+  },
+  {
+   "id": "ui.overflow",
+   "section": "design",
+   "title": "لا فيض أفقي عند 320/412/1440",
+   "state": "runs",
+   "note": "scrollWidth == clientWidth مقيسًا"
+  },
+  {
+   "id": "ui.fold",
+   "section": "design",
+   "title": "الطلب فوق الطية على كل عرض",
+   "state": "runs",
+   "note": "askTop مقيسًا"
+  },
+  {
+   "id": "ui.statement",
+   "section": "design",
+   "title": "سطر يقول ما هو المنتج",
+   "state": "runs",
+   "note": "heroLine في الشاشة الأولى"
+  },
+  {
+   "id": "ui.shelf",
+   "section": "design",
+   "title": "رفّ ظاهر بما يُستطاع",
+   "state": "runs",
+   "note": "١٦ شريحة + شريحة المشروع"
+  },
+  {
+   "id": "ui.status",
+   "section": "design",
+   "title": "سطر حالة ومصدر هادئ",
+   "state": "runs",
+   "note": "statusline + provenance"
+  },
+  {
+   "id": "ui.scale",
+   "section": "design",
+   "title": "مقياس طباعة واحد وإيقاع ثابت",
+   "state": "not_yet",
+   "note": "لم يُدقّق آليًّا بعد"
+  },
+  {
+   "id": "ui.labels",
+   "section": "design",
+   "title": "لا تسمية خريطة غير مقروءة",
+   "state": "runs",
+   "note": "أساس هادئ + مرجع Esri؛ OSM يفسد العربية في ليبيا وتشاد"
+  },
+  {
+   "id": "ui.controls",
+   "section": "design",
+   "title": "لا عنصر تحكّم افتراضي المتصفح",
+   "state": "not_yet",
+   "note": "select البلد لا يزال افتراضيًّا"
+  },
+  {
+   "id": "sec.secrets",
+   "section": "security",
+   "title": "لا سرّ في الحزمة المخدومة",
+   "state": "runs",
+   "note": "فحص الأنماط على البايتات"
+  },
+  {
+   "id": "sec.thirdparty-js",
+   "section": "security",
+   "title": "لا JavaScript خارجي",
+   "state": "runs",
+   "note": "كل شيء inline"
+  },
+  {
+   "id": "sec.hosts",
+   "section": "security",
+   "title": "كل مضيف خارجي مسمّى بما يُرسل",
+   "state": "runs",
+   "note": "جدول في docs/security-audit.md"
+  },
+  {
+   "id": "sec.csp",
+   "section": "security",
+   "title": "سياسة CSP عبر meta",
+   "state": "not_yet",
+   "note": "لم تُطبَّق"
+  },
+  {
+   "id": "sec.headers",
+   "section": "security",
+   "title": "حدود الاستضافة الثابتة مكتوبة",
+   "state": "runs",
+   "note": "لا CSP/XFO من GitHub Pages"
+  },
+  {
+   "id": "sec.innerhtml",
+   "section": "security",
+   "title": "مسح كل كتابة innerHTML",
+   "state": "not_yet",
+   "note": "١٨ كتابة بلا esc لم تُراجع كلها"
+  },
+  {
+   "id": "sec.worker",
+   "section": "security",
+   "title": "سرّ Copernicus خارج المتصفح",
+   "state": "runs",
+   "note": "في عامل Cloudflare فقط"
+  },
+  {
+   "id": "sec.rate",
+   "section": "security",
+   "title": "حدّ استهلاك على العامل",
+   "state": "not_yet",
+   "note": "العامل عام بلا حدّ"
+  },
+  {
+   "id": "new.sources",
+   "section": "whatsnew",
+   "title": "مصادر رسمية مسمّاة",
+   "state": "not_yet",
+   "note": "QGIS changelog/NEWS، مستودع الإضافات، Esri what's new"
+  },
+  {
+   "id": "new.item",
+   "section": "whatsnew",
+   "title": "كل بند: اسم، سطران، رابط، إصدار، فيديو",
+   "state": "not_yet",
+   "note": ""
+  },
+  {
+   "id": "new.states",
+   "section": "whatsnew",
+   "title": "ثلاث حالات صادقة لكل بند",
+   "state": "not_yet",
+   "note": "runs/delivered/not_yet"
+  },
+  {
+   "id": "new.job",
+   "section": "whatsnew",
+   "title": "تحديث مجدول لا يدوي",
+   "state": "not_yet",
+   "note": ""
+  },
+  {
+   "id": "new.lastchecked",
+   "section": "whatsnew",
+   "title": "التبويب يقول متى فُحص",
+   "state": "not_yet",
+   "note": ""
+  },
+  {
+   "id": "own.radar",
+   "section": "named",
+   "title": "الرادار: مدى الرؤية من نقطة",
+   "state": "not_yet",
+   "note": "يحتاج DEM وhandler في المتصفح"
+  },
+  {
+   "id": "own.sketch",
+   "section": "named",
+   "title": "إكمال الرسم بالتعلم العميق",
+   "state": "not_yet",
+   "note": "قرار التكلفة والاستضافة أولًا"
+  },
+  {
+   "id": "pc.stac",
+   "section": "imagery",
+   "title": "بحث STAC بلا اعتماد",
+   "state": "runs",
+   "note": "HTTP 200 على Planetary Computer"
+  },
+  {
+   "id": "pc.token",
+   "section": "imagery",
+   "title": "رمز SAS من نقطة عامة",
+   "state": "runs",
+   "note": "HTTP 200، CORS *"
+  },
+  {
+   "id": "pc.range",
+   "section": "imagery",
+   "title": "قراءة نافذة مقتطعة",
+   "state": "runs",
+   "note": "HTTP 206، ٦٤ ك.ب في ٠.٨٥ ث"
+  },
+  {
+   "id": "pc.inpage",
+   "section": "imagery",
+   "title": "استدعاؤها من الصفحة",
+   "state": "not_yet",
+   "note": "CORS مفتوح؛ الواجهة لم تُبنَ"
+  }
+ ]
+}
