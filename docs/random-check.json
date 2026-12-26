@@ -1,16 +1,17 @@
 {
- "generated": "2026-12-27T00:33:09+0200",
+ "generated": "2026-12-27T00:45:17+0200",
  "url": "https://ahmed-fox873.github.io/midex-py/",
- "build": "ve7e32408 · build 2026-12-26 22:30 UTC · content e7e32408",
- "seed": 24345,
- "seconds": 36.4,
+ "build": "v77885474 · build 2026-12-26 22:42 UTC · content 77885474",
+ "seed": 25059,
+ "seconds": 51.0,
  "draws": 6,
  "summary": {
-  "pass": 4,
-  "fail": 2,
+  "pass": 5,
+  "fail": 1,
   "by_outcome": {
-   "message": 2,
-   "refused": 4
+   "failed": 1,
+   "refused": 4,
+   "result": 1
   }
  },
  "rows": [
@@ -48,10 +49,10 @@
    "place": "المنصورة",
    "place_kind": "normal",
    "request": "الوسيط المكاني للمدارس في المنصورة",
-   "outcome": "message",
+   "outcome": "failed",
    "verdict": "fail",
-   "why": "لم يُحسب: message",
-   "screen": "أي «المنصورة»؟ المنصورة، الدقهلية، مصر المنصورة، دائرة منصورة، ولاية تلمسان، الجزائر · بلد آخر المنصورة، Caïdat de Oued Malha، Cercle de Bni Ahmed، إقليم شفشاون، طنجة تطوان الحسيمة"
+   "why": "لم يُحسب: failed",
+   "screen": "الحسابان اختلفا Weiszfeld iteration ≠ grid refinement (54.5 m) أعد المحاولة"
   },
   {
    "n": 4,
@@ -74,10 +75,10 @@
    "place": "أسوان",
    "place_kind": "normal",
    "request": "تغطية المدارس بالصيدليات في أسوان",
-   "outcome": "message",
-   "verdict": "fail",
-   "why": "لم يُحسب: message",
-   "screen": "أي «أسوان»؟ أسوان، مصر"
+   "outcome": "result",
+   "verdict": "pass",
+   "why": "حُسب",
+   "screen": "أسوان · 100% من صيدلية داخل 500 م من مدرسة مدرسة / كم² OpenStreetMap · overpass-api.de · ٢٧ ديسمبر ٢٠٢٦، ١٢:٤٥ ص · الحدّ: geoBoundaries ADM2"
   },
   {
    "n": 6,

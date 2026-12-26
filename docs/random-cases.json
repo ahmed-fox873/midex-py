@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-27T00:33:09+0200",
+ "updated": "2026-12-27T00:45:17+0200",
  "cases": [
   {
    "request": "كريبنج للصيدليات في لندن",
@@ -30,7 +30,7 @@
    "supported": true,
    "place": "المنصورة",
    "place_kind": "normal",
-   "why": "لم يُحسب: message",
+   "why": "لم يُحسب: failed",
    "first_seen": "2026-12-27"
   },
   {
@@ -52,7 +52,8 @@
    "place": "أسوان",
    "place_kind": "normal",
    "why": "لم يُحسب: message",
-   "first_seen": "2026-12-27"
+   "first_seen": "2026-12-27",
+   "fixed": "2026-12-27"
   },
   {
    "request": "موران العالمي للمدارس في المعادي",
