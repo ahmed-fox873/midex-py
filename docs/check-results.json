@@ -4,7 +4,7 @@
   "product": {
    "kind": "git",
    "repo": "/workspace/repo-fresh",
-   "commit": "47d81f1"
+   "commit": "b7c62a9"
   },
   "data": {
    "B2": {
@@ -13,6 +13,9 @@
    },
    "B8": {
     "tools/checks/fixtures/b8_points.json": "6e1e169266142fe6"
+   },
+   "B10": {
+    "tools/checks/fixtures/b10_hotspot_grid.json": "48fe54cbea6bcbb0"
    }
   },
   "code": {
@@ -27,10 +30,14 @@
    "B8": {
     "harness": "aa6d183eace9da6d",
     "impl": "d1a548ef1b13f439"
+   },
+   "B10": {
+    "harness": "aa6d183eace9da6d",
+    "impl": "f95da122380b14fb"
    }
   },
   "harness": "aa6d183eace9da6d",
-  "at": "2026-12-26T14:58:21+0200"
+  "at": "2026-12-26T15:02:06+0200"
  },
  "results": [
   {
@@ -83,7 +90,7 @@
     "buffer_segments": "default (128 بعد التصحيح؛ كان 64)",
     "note": "نطاق الدائرة 64 ضلعًا: مساحة المضلّع أقل من πr² بنسبة تُقاس لا تُقدَّر"
    },
-   "elapsed_s": 0.46
+   "elapsed_s": 0.06
   },
   {
    "id": "B2",
@@ -175,7 +182,7 @@
      "p10 هو أكبر فرق متبقٍّ (٠.٠٠٧٥)، وسببه هندسة الشبكة وإعادة العيّنات لا قاعدة القناع."
     ]
    },
-   "elapsed_s": 4.23
+   "elapsed_s": 2.25
   },
   {
    "id": "B3",
@@ -281,7 +288,7 @@
      "إبقاء الكرة وإعلانها في اللوحة كحدّ معروف (كرة R=6371008.8، خطأ حتى ٠.٣٪) — لا يمسّ الأرقام لكنه لا يمرّ بالفحص."
     ]
    },
-   "elapsed_s": 0.22
+   "elapsed_s": 0.03
   },
   {
    "id": "B9",
@@ -300,8 +307,45 @@
    "source": "values published in PySAL and Esri documentation",
    "tolerance": "±0.001",
    "spec_file": "docs/checks.json",
-   "status": "unimplemented",
-   "why": "لا تنفيذ بعد: tools/checks/impl_b10.py غير موجود"
+   "status": "pass",
+   "ok": true,
+   "metrics": [
+    {
+     "metric": "gi_z_max_abs_diff",
+     "expected": 0.0,
+     "measured": 0.004763,
+     "delta": 0.004763,
+     "tolerance": "±0.005",
+     "pass": true
+    }
+   ],
+   "tolerance_parsed": {
+    "kind": "abs",
+    "value": 0.005,
+    "raw": "±0.005"
+   },
+   "fixtures": {
+    "tools/checks/fixtures/b10_hotspot_grid.json": "48fe54cbea6bcbb0"
+   },
+   "code": {
+    "harness": "aa6d183eace9da6d",
+    "impl": "f95da122380b14fb"
+   },
+   "evidence": {
+    "what": "Gi* z for every grid cell, page against esda.G_Local",
+    "grid": {
+     "cols": 8,
+     "rows": 7,
+     "cell_m": 250,
+     "cells_compared": 56
+    },
+    "weights": "DistanceBand 375 m, binary, star=True, transform=B",
+    "mean_abs_diff": 0.00224,
+    "p95_abs_diff": 0.004423,
+    "why_tolerance": "الصفحة تطبع z بخانتين، فحجم الخانة ٠.٠٠٥ هو أرضية المقارنة لا تسامح مُختار.",
+    "not_covered": "موران العالمي وLISA غير موجودين في المنتج، فلم يُفحصا."
+   },
+   "elapsed_s": 0.66
   },
   {
    "id": "B11",

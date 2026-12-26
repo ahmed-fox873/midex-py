@@ -60,6 +60,16 @@ def mirror():
             raise SystemExit("mirror removed %s/ from the repo — refusing to continue" % keep)
 
 
+def sync_docs():
+    """docs/ is repo content too: catalogue, specs and the results file."""
+    src = os.path.join(ROOT, "docs")
+    dst = os.path.join(REPO, "docs")
+    if not os.path.isdir(src):
+        return
+    os.makedirs(dst, exist_ok=True)
+    run(["rsync", "-a", src + "/", dst + "/"])
+
+
 def sync_tools():
     """tools/ is not part of the site but is part of the repo: copy it explicitly."""
     src = os.path.join(ROOT, "tools")
@@ -139,6 +149,7 @@ def main():
     stamp = local_stamp()
     print("publishing", stamp)
     mirror()
+    sync_docs()
     sync_tools()
     commit_push(not a.no_push)
     if a.no_push:
