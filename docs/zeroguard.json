@@ -1,0 +1,61 @@
+{
+ "generated": "2026-12-27T01:09:05+0200",
+ "url": "https://ahmed-fox873.github.io/midex-py/",
+ "seed": 4242,
+ "draws": 4,
+ "fail": 3,
+ "rows": [
+  {
+   "request": "٣٠٠ متر حول الصيدليات في أسيوط",
+   "place": "أسيوط",
+   "country": "مصر",
+   "family": "buffer",
+   "site_ok": false,
+   "site_text": "لا بيانات كافية لا يوجد أي صيدلية داخل هذا المكان. أعد المحاولة",
+   "site_subject": 41,
+   "site_anchor": 0,
+   "overpass": 41,
+   "overpass_error": null,
+   "verdict": "fail"
+  },
+  {
+   "request": "كثافة الصيدليات في طنطا",
+   "place": "طنطا",
+   "country": "مصر",
+   "family": "density",
+   "site_ok": true,
+   "site_text": "127 صيدلية عمر بياناتها 11 يومًا 37 كم² (حدود المكان) 3.43 لكل كم²",
+   "site_subject": 127,
+   "site_anchor": 0,
+   "overpass": 4,
+   "overpass_error": null,
+   "verdict": "pass"
+  },
+  {
+   "request": "٣٠٠ متر حول الصيدليات في المعادي",
+   "place": "المعادي",
+   "country": "مصر",
+   "family": "buffer",
+   "site_ok": false,
+   "site_text": "لا بيانات كافية لا يوجد أي صيدلية داخل هذا المكان. أعد المحاولة",
+   "site_subject": 14,
+   "site_anchor": 0,
+   "overpass": 13,
+   "overpass_error": null,
+   "verdict": "fail"
+  },
+  {
+   "request": "عدد الصيدليات داخل ١ كم من المدارس في عمّان",
+   "place": "عمّان",
+   "country": "الأردن",
+   "family": "count_within",
+   "site_ok": false,
+   "site_text": " أعد المحاولة ارفع بياناتك ",
+   "site_subject": 0,
+   "site_anchor": 0,
+   "overpass": 61,
+   "overpass_error": null,
+   "verdict": "fail"
+  }
+ ]
+}
