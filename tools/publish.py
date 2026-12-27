@@ -188,7 +188,7 @@ def main():
     # أو محافظة أو دائرة. فحص جرى مرة واحدة ليس فحصًا.
     if not a.no_guard and not a.no_push:
         print("placecheck: ambiguous names and density extent")
-        pc = subprocess.run(["python3", os.path.join(HERE, "placecheck.py"), LIVE, "--quick"],
+        pc = subprocess.run(["python3", os.path.join(HERE, "placecheck.py"), SITE, "--quick"],
                             capture_output=True, text=True)
         for ln in [ln for ln in pc.stdout.strip().split("\n") if ln.strip()][-6:]:
             print("  " + ln)
