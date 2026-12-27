@@ -225,7 +225,10 @@ def main():
         # يفشل الجلبان معًا — قياسٌ لم يحدث يُقرأ تصديقًا.
         claims_none = ("لا يوجد" in site["text"]) or ("لا بيانات" in site["text"])
         fetch_failed = (not site["ok"]) and not claims_none
-        bad = claims_none and (op or 0) > 0
+        # صفر معلم في نتيجة ظاهرة هو ادّعاء غياب أيضًا: «0 صيدلية» على إطار فيه
+        # ١٥١٤ في مصدر الموقع نفسه. كان يمرّ لأن النص لا يقول «لا يوجد» بالحرف.
+        zero_result = bool(site["ok"]) and (site.get("subj") or 0) == 0
+        bad = (claims_none or zero_result) and (op or 0) > 0
         if op is None:
             verdict = "nocompare"      # Overpass لم يعدّ: لا شيء يُقارن به
         elif fetch_failed:
