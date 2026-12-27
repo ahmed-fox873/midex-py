@@ -44,6 +44,43 @@ PLACES = [
     ("إستانبول", "تركيا", [28.94, 41.00, 29.02, 41.06]),
 ]
 
+# بلد كل مكان بالـiso3: يحدّد من أين يُعدّ الحارس: مستخلص Overture الذي يقرأه
+# الموقع فعلًا لمصر، أو OSM الحيّ خارجها. كان الحارس يعدّ من Overpass دائمًا،
+# والموقع يقرأ لمصر مستخلصًا مدمجًا — أي مقارنة مصدر بمصدر لا يقرأه. المصدر
+# الذي يُقارَن هو المصدر الذي يُعرض.
+ISO3 = {"مصر": "EGY", "السعودية": "SAU", "الأردن": "JOR", "المغرب": "MAR",
+        "السودان": "SDN", "تركيا": "TUR"}
+OVERTURE_DIR = os.environ.get("MIDEX_OVERTURE_DIR", "/workspace/publish/data/places")
+FKEY = {"school": "school", "pharmacy": "pharmacy", "mosque": "mosque"}
+
+
+def overture_count(iso3, bbox, fkey):
+    """عدّ من نفس مستخلص Overture الذي يقرأه الموقع: مجموع خلايا الإطار."""
+    path = os.path.join(OVERTURE_DIR, iso3.lower() + ".json")
+    try:
+        j = json.load(open(path, encoding="utf-8"))
+    except Exception as exc:
+        return None, "overture: " + str(exc)[:80]
+    keys = j.get("fkeys") or []
+    if fkey not in keys:
+        return None, "overture: no key " + fkey
+    k = keys.index(fkey)
+    w, s, e, n = bbox
+    total = 0
+    for cell, counts in (j.get("cells") or {}).items():
+        try:
+            lon, lat = cell.split(",")
+            lon, lat = float(lon), float(lat)
+        except Exception:
+            continue
+        if w <= lon <= e and s <= lat <= n:
+            try:
+                total += int(counts[k] or 0)
+            except Exception:
+                pass
+    return total, None
+
+
 # عائلات «حول/داخل» التي تعتمد على وجود معالم، بوسومها
 FAMILIES = [
     ("buffer", "٥٠٠ متر حول {f} في {p}", {"amenity": "school"}),
@@ -73,6 +110,50 @@ def overpass_count(bbox, tags, religion=None):
         return len(d.get("elements", [])), None
     except Exception as exc:
         return None, str(exc)[:120]
+
+
+OVERPASS_MIRRORS = [
+    "https://overpass-api.de/api/interpreter",
+    "https://overpass.kumi.systems/api/interpreter",
+    "https://overpass.private.coffee/api/interpreter",
+    "https://overpass.osm.ch/api/interpreter",
+    "https://overpass.openstreetmap.ru/api/interpreter",
+    "https://overpass.osm.jp/api/interpreter",
+    "https://maps.mail.ru/osm/tools/overpass/api/interpreter",
+]
+
+
+def overpass_query(bbox, tags, religion=None):
+    w, s, e, n = bbox
+    box = "%s,%s,%s,%s" % (s, w, n, e)
+    cond = "".join('["%s"="%s"]' % (k, v) for k, v in tags.items())
+    if religion:
+        cond += '["religion"="%s"]' % religion
+    return "[out:json][timeout:40];(" + "".join(
+        t + cond + "(" + box + ");" for t in ("node", "way", "relation")) + ");out center tags;"
+
+
+def overpass_in_browser(ws, bbox, tags, religion=None):
+    """العدّ المستقل عبر المتصفح: عملية الحارس لا طريق لها إلى الشبكة، والمتصفح له.
+    كانت المرايا تُجرَّب بـurllib فيفشل العدّ كله، فيُقرأ الفشل «لا شيء يُقارن»
+    أو — قبل الإصلاح — نجاحًا. الآن تُجرَّب المرايا نفسها من داخل الصفحة."""
+    q = overpass_query(bbox, tags, religion)
+    js = """(async()=>{const urls=__U__; const q=__Q__; const out=[];
+      for(const u of urls){try{const r=await fetch(u+"?data="+encodeURIComponent(q),{headers:{Accept:"application/json"}});
+        const t=await r.text(); if(!r.ok){out.push([u,r.status]);continue;}
+        const d=JSON.parse(t); return JSON.stringify({ok:true,url:u,n:(d.elements||[]).length});}catch(e){out.push([u,String(e)]);}}
+      return JSON.stringify({ok:false,tried:out});})()"""
+    expr = js.replace("__U__", json.dumps(OVERPASS_MIRRORS)).replace("__Q__", json.dumps(q))
+    r = ws.call("Runtime.evaluate", {"expression": expr, "awaitPromise": True,
+                                     "returnByValue": True, "timeout": 120000})
+    val = r.get("result", {}).get("result", {}).get("value")
+    try:
+        d = json.loads(val)
+    except Exception:
+        return None, "browser: no value"
+    if d.get("ok"):
+        return d.get("n"), None
+    return None, ("browser: " + json.dumps(d.get("tried"), ensure_ascii=False))[:160]
 
 
 RUN_JS = '''(async()=>{const s=ms=>new Promise(r=>setTimeout(r,ms));
@@ -120,32 +201,67 @@ def main():
         val = r.get("result", {}).get("result", {}).get("value")
         site = json.loads(val) if val else {"ok": False, "text": "no value", "subj": 0, "anch": 0}
         rel = tags.get("amenity") == "place_of_worship"
-        op, err = overpass_count(bbox, tags, "muslim" if rel else None)
+        iso = ISO3.get(country, "")
+        fkey = FKEY.get("mosque" if rel else tags.get("amenity", ""), "")
+        comparator = ""
+        if iso and fkey and os.path.exists(os.path.join(OVERTURE_DIR, iso.lower() + ".json")):
+            # مصر: الموقع يقرأ مستخلص Overture، فيُقارَن بعدّه لا بـOSM الحيّ.
+            op, err = overture_count(iso, bbox, fkey)
+            comparator = "overture:" + iso
+        else:
+            op, err = overpass_count(bbox, tags, "muslim" if rel else None)
+            comparator = "overpass"
+            if op is None:
+                op2, err2 = overpass_in_browser(ws, bbox, tags, "muslim" if rel else None)
+                if op2 is not None:
+                    op, err = op2, None
+                    comparator = "overpass:browser"
+                else:
+                    err = (err or "") + " | " + (err2 or "")
         # «تعذّر» ليست «لا يوجد»: الموقع حين يعجز عن الجلب يقول ذلك صراحةً، ولا
         # يُحسب ذلك غيابًا كاذبًا. الحارس يحاسب الادّعاء لا العجز.
-        fetch_failed = (not site["ok"]) and (("تعذّر" in site["text"]) or ("الخدمة" in site["text"]) or ("أعد المحاولة" in site["text"]))
-        says_none = ("لا يوجد" in site["text"]) or ("لا بيانات" in site["text"]) or ((not site["ok"]) and not fetch_failed)
-        bad = says_none and (op or 0) > 0
-        if fetch_failed:
+        # ادّعاء الغياب هو أن يقول الموقع «لا يوجد» في نتيجة ظهرت. صفحة لم تُنتج
+        # نتيجة ليست ادّعاءً بأي شيء: لا تُحسب نجاحًا. وكانت تُحسب «pass» حين
+        # يفشل الجلبان معًا — قياسٌ لم يحدث يُقرأ تصديقًا.
+        claims_none = ("لا يوجد" in site["text"]) or ("لا بيانات" in site["text"])
+        fetch_failed = (not site["ok"]) and not claims_none
+        bad = claims_none and (op or 0) > 0
+        if op is None:
+            verdict = "nocompare"      # Overpass لم يعدّ: لا شيء يُقارن به
+        elif fetch_failed:
             verdict = "fetch"
         else:
             verdict = "fail" if bad else "pass"
         rows.append({"request": q, "place": name, "country": country, "family": family,
                      "site_ok": site["ok"], "site_text": site["text"],
                      "site_subject": site["subj"], "site_anchor": site["anch"],
-                     "overpass": op, "overpass_error": err,
+                     "overpass": op, "overpass_error": err, "compared_against": comparator,
                      "verdict": verdict})
         if bad:
             fails.append(rows[-1])
-        print("%-5s %-22s %-10s site=%-5s subj=%-4d overpass=%s" % (
-            verdict.upper(), q[:22], name, site["ok"], site["subj"], op))
+        # الرقم المطبوع ليس «العدد المتوقع»: هو ما لدى المصدر في الإطار، ويُستعمل
+        # لسؤال واحد فقط: هل قال الموقع «لا يوجد» ومصدره نفسه يحمل معالم؟
+        print("%-9s %-22s %-10s site=%-5s subj=%-4d source(%s)=%s" % (
+            verdict.upper(), q[:22], name, site["ok"], site["subj"], comparator, op))
 
+    # سحبٌ عجزت كلها عن الجلب ليست نجاحًا: الحارس لم يقارن شيئًا. كانت تُطبع
+    # «0 فاشل» فتُقرأ تصديقًا، وهي لا شيء. تُقال الآن «غير حاسم» ويُعاد السحب.
+    compared = [r for r in rows if r["verdict"] in ("pass", "fail")]
+    nover = len([r for r in rows if r["verdict"] == "nocompare"])
+    nofetch = len([r for r in rows if r["verdict"] == "fetch"])
+    inconclusive = (not compared) and bool(rows)
     doc = {"generated": time.strftime("%Y-%m-%dT%H:%M:%S%z"), "url": args.url, "seed": seed,
-           "draws": len(rows), "fail": len(fails), "rows": rows}
+           "draws": len(rows), "compared": len(compared), "inconclusive": inconclusive,
+           "overpass_unavailable": nover, "site_fetch_failed": nofetch,
+           "fail": len(fails), "rows": rows}
     if args.json:
         os.makedirs(os.path.dirname(args.json), exist_ok=True)
         json.dump(doc, open(args.json, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
-    print("\n%d سحبًا · %d فاشل · seed %d" % (len(rows), len(fails), seed))
+    if inconclusive:
+        print("\n%d سحبًا · غير حاسم: لم تُقارن ولا سحبة واحدة (جلب الموقع فشل %d، Overpass لم يعدّ %d) · seed %d" % (len(rows), nofetch, nover, seed))
+        return 3
+    print("\n%d سحبًا · %d قُورنت · %d فاشل · %d بلا جلب · %d بلا Overpass · seed %d" % (
+        len(rows), len(compared), len(fails), nofetch, nover, seed))
     return 1 if fails else 0
 
 

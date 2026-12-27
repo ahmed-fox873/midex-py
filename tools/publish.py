@@ -161,13 +161,28 @@ def main():
     # عشوائية. «لا يوجد» على بيانات موجودة أسوأ من رقم خاطئ، فلا يمرّ بصمت.
     if not a.no_guard and not a.no_push:
         print("zeroguard: checking for false absences")
-        g = subprocess.run(["python3", os.path.join(HERE, "zeroguard.py"), "--draws", "3"],
-                           capture_output=True, text=True)
-        tail = [ln for ln in g.stdout.strip().split("\n") if ln.strip()][-4:]
-        for ln in tail:
-            print("  " + ln)
-        if g.returncode != 0:
+        # ثلاث محاولات على الأكثر. السحب التي عجزت كلها عن الجلب لا تُقرأ نجاحًا:
+        # «0 فاشل» بلا مقارنة واحدة ثقة كاذبة، وهي أسوأ من غياب الحارس. إن لم
+        # تُقارن سحبة واحدة بعد المحاولات، لا يُنشر افتراضيًا.
+        rc, attempts = 3, 0
+        while attempts < 3:
+            attempts += 1
+            g = subprocess.run(["python3", os.path.join(HERE, "zeroguard.py"), "--draws", "3"],
+                               capture_output=True, text=True)
+            for ln in [ln for ln in g.stdout.strip().split("\n") if ln.strip()][-4:]:
+                print("  " + ln)
+            rc = g.returncode
+            if rc != 3:
+                break
+            print("  zeroguard: attempt %d/3 could not compare a single draw (fetch failed) — retrying" % attempts)
+            time.sleep(5)
+        if rc == 1:
             print("zeroguard FAILED: the site said \"none\" where Overpass has features")
+            return 1
+        if rc == 3:
+            print("zeroguard INCONCLUSIVE after %d attempts: no draw compared, so nothing was verified." % attempts)
+            print("  The data source is failing, not the site. Refusing to publish a guard pass that did not happen.")
+            print("  If you have another way to verify, publish with --no-guard and say the guard did not run.")
             return 1
     if a.no_push:
         print("— push skipped, not verifying live")
