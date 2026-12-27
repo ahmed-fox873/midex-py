@@ -18,7 +18,7 @@ RUN = '''(async()=>{const s=ms=>new Promise(r=>setTimeout(r,ms));
  for(let k=0;k<70;k++){await s(500); const st=document.getElementById("state"),r=document.getElementById("result"),q=document.getElementById("question"); if(!st.hidden||!r.hidden||(!q.hidden&&q.innerText.trim()))break;}
  await s(700);
  const ok=!document.getElementById("result").hidden;
- const txt=(ok?document.getElementById("figures").innerText:(document.getElementById("state").innerText+" "+document.getElementById("question").innerText)).replace(/\\s+/g," ").slice(0,90);
+ const txt=(ok?(document.getElementById("decision").innerText+" || "+document.getElementById("figures").innerText):(document.getElementById("state").innerText+" "+document.getElementById("question").innerText)).replace(/\\s+/g," ").slice(0,330);
  return JSON.stringify({ok:ok,txt:txt,trace:window.__placeTrace});})()'''
 
 for q in QUERIES:
