@@ -1,7 +1,7 @@
 {
- "generated": "2026-12-27T01:17:00+0200",
+ "generated": "2026-12-27T01:20:50+0200",
  "url": "https://ahmed-fox873.github.io/midex-py/",
- "seed": 26956,
+ "seed": 27208,
  "draws": 3,
  "fail": 0,
  "rows": [
@@ -19,28 +19,28 @@
    "verdict": "pass"
   },
   {
-   "request": "٣٠٠ متر حول الصيدليات في الخرطوم",
-   "place": "الخرطوم",
-   "country": "السودان",
+   "request": "حول المساجد ٤٠٠ متر في أسيوط",
+   "place": "أسيوط",
+   "country": "مصر",
    "family": "buffer",
-   "site_ok": false,
-   "site_text": " أعد المحاولة ارفع بياناتك ",
-   "site_subject": 0,
-   "site_anchor": 0,
-   "overpass": 92,
+   "site_ok": true,
+   "site_text": "5 نطاق عمر بياناتها 2 دقيقة 400 نصف القطر (م) 2.51 كم² إجمالًا (بلا دمج)",
+   "site_subject": 5,
+   "site_anchor": 5,
+   "overpass": 4,
    "overpass_error": null,
-   "verdict": "fetch"
+   "verdict": "pass"
   },
   {
-   "request": "كثافة الصيدليات في طنطا",
-   "place": "طنطا",
+   "request": "٣٠٠ متر حول الصيدليات في المنصورة",
+   "place": "المنصورة",
    "country": "مصر",
-   "family": "density",
+   "family": "buffer",
    "site_ok": true,
-   "site_text": "127 صيدلية عمر بياناتها 11 يومًا 37 كم² (حدود المكان) 3.43 لكل كم²",
-   "site_subject": 127,
-   "site_anchor": 0,
-   "overpass": 4,
+   "site_text": "4 نطاق عمر بياناتها 2 دقيقة 300 نصف القطر (م) 1.13 كم² إجمالًا (بلا دمج)",
+   "site_subject": 4,
+   "site_anchor": 4,
+   "overpass": 11,
    "overpass_error": null,
    "verdict": "pass"
   }
