@@ -166,6 +166,7 @@ RUN_JS = '''(async()=>{const s=ms=>new Promise(r=>setTimeout(r,ms));
  const ok=!document.getElementById("result").hidden;
  const txt=ok?document.getElementById("figures").innerText:document.getElementById("state").innerText;
  return JSON.stringify({ok:ok, text:String(txt||"").replace(/\\s+/g," ").slice(0,120),
+   place:String((document.getElementById("decision")||{}).innerText||"").replace(/\\s+/g," ").slice(0,200),
    subj:(S.layers&&S.layers.subject||[]).length, anch:(S.layers&&S.layers.anchor||[]).length});})()'''
 
 
@@ -229,7 +230,12 @@ def main():
         # ١٥١٤ في مصدر الموقع نفسه. كان يمرّ لأن النص لا يقول «لا يوجد» بالحرف.
         zero_result = bool(site["ok"]) and (site.get("subj") or 0) == 0
         bad = (claims_none or zero_result) and (op or 0) > 0
-        if op is None:
+        # البلد الذي طُبع على اللوحة يجب أن يكون بلد المكان المطلوب. حلّ المكان في
+        # بلد آخر رقمٌ عن أرض لم تُطلب، ولو كان صحيحًا حسابيًا.
+        wrong_place = bool(site.get("place")) and bool(country) and (country not in site["place"])
+        if wrong_place:
+            verdict = "wrongplace"
+        elif op is None:
             verdict = "nocompare"      # Overpass لم يعدّ: لا شيء يُقارن به
         elif fetch_failed:
             verdict = "fetch"
@@ -240,7 +246,7 @@ def main():
                      "site_subject": site["subj"], "site_anchor": site["anch"],
                      "overpass": op, "overpass_error": err, "compared_against": comparator,
                      "verdict": verdict})
-        if bad:
+        if bad or wrong_place:
             fails.append(rows[-1])
         # الرقم المطبوع ليس «العدد المتوقع»: هو ما لدى المصدر في الإطار، ويُستعمل
         # لسؤال واحد فقط: هل قال الموقع «لا يوجد» ومصدره نفسه يحمل معالم؟

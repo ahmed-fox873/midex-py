@@ -184,6 +184,17 @@ def main():
             print("  The data source is failing, not the site. Refusing to publish a guard pass that did not happen.")
             print("  If you have another way to verify, publish with --no-guard and say the guard did not run.")
             return 1
+    # بوابة الأماكن: أسماء في أكثر من بلد، وقاعدة أن الكثافة لا تُطبع على دولة
+    # أو محافظة أو دائرة. فحص جرى مرة واحدة ليس فحصًا.
+    if not a.no_guard and not a.no_push:
+        print("placecheck: ambiguous names and density extent")
+        pc = subprocess.run(["python3", os.path.join(HERE, "placecheck.py"), LIVE, "--quick"],
+                            capture_output=True, text=True)
+        for ln in [ln for ln in pc.stdout.strip().split("\n") if ln.strip()][-6:]:
+            print("  " + ln)
+        if pc.returncode != 0:
+            print("placecheck FAILED: a place resolved to the wrong country, or a density was printed over a unit that is not a settlement")
+            return 1
     if a.no_push:
         print("— push skipped, not verifying live")
         return 0
