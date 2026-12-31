@@ -4,7 +4,7 @@
   "product": {
    "kind": "git",
    "repo": "/workspace/repo-fresh",
-   "commit": "9aab0e6"
+   "commit": "b9d56da"
   },
   "data": {
    "B2": {
@@ -13,6 +13,9 @@
    },
    "B3": {
     "tools/checks/fixtures/b3_mansoura_2025-07.json": "d61b684d1d57ad53"
+   },
+   "B4": {
+    "tools/checks/fixtures/b4_synthetic_grade.json": "89d0cb84177573f4"
    },
    "B8": {
     "tools/checks/fixtures/b8_points.json": "6e1e169266142fe6"
@@ -34,6 +37,10 @@
     "harness": "aa6d183eace9da6d",
     "impl": "e9ee7accf1e6cc50"
    },
+   "B4": {
+    "harness": "aa6d183eace9da6d",
+    "impl": "4f3dde03e5d53fb9"
+   },
    "B8": {
     "harness": "aa6d183eace9da6d",
     "impl": "d1a548ef1b13f439"
@@ -44,7 +51,7 @@
    }
   },
   "harness": "aa6d183eace9da6d",
-  "at": "2026-12-31T12:36:05+0200"
+  "at": "2026-12-31T12:41:36+0200"
  },
  "results": [
   {
@@ -97,7 +104,7 @@
     "buffer_segments": "default (128 بعد التصحيح؛ كان 64)",
     "note": "نطاق الدائرة 64 ضلعًا: مساحة المضلّع أقل من πr² بنسبة تُقاس لا تُقدَّر"
    },
-   "elapsed_s": 0.76
+   "elapsed_s": 0.21
   },
   {
    "id": "B2",
@@ -189,7 +196,7 @@
      "p10 هو أكبر فرق متبقٍّ (٠.٠٠٧٥)، وسببه هندسة الشبكة وإعادة العيّنات لا قاعدة القناع."
     ]
    },
-   "elapsed_s": 3.24
+   "elapsed_s": 2.77
   },
   {
    "id": "B3",
@@ -255,7 +262,7 @@
     "caveat": "الإصداران مختلفان (٢٠٢١ مقابل ٢٠٢٥)، فالتغيّر الحقيقي في الغطاء يدخل الفرق",
     "worker": "https://midex-cdse.ahissen617.workers.dev"
    },
-   "elapsed_s": 2.7
+   "elapsed_s": 2.91
   },
   {
    "id": "B4",
@@ -264,8 +271,62 @@
    "source": "closed-form",
    "tolerance": "±0.01°",
    "spec_file": "docs/checks.json",
-   "status": "unimplemented",
-   "why": "لا تنفيذ بعد: tools/checks/impl_b4.py غير موجود"
+   "status": "pass",
+   "ok": true,
+   "metrics": [
+    {
+     "metric": "slope_deg",
+     "expected": 5.7106,
+     "measured": 5.7106,
+     "delta": 0.0,
+     "tolerance": "±0.01°",
+     "pass": true
+    },
+    {
+     "metric": "aspect_deg",
+     "expected": 90.0,
+     "measured": 90.0,
+     "delta": 0.0,
+     "tolerance": "±0.01°",
+     "pass": true
+    },
+    {
+     "metric": "curvature",
+     "expected": 0.0,
+     "measured": 0.0,
+     "delta": 0.0,
+     "tolerance": "±0.01°",
+     "pass": true
+    },
+    {
+     "metric": "volume_m3",
+     "expected": 9000.0,
+     "measured": 9000.0,
+     "delta": 0.0,
+     "tolerance": "±0.01°",
+     "pass": true
+    }
+   ],
+   "tolerance_parsed": {
+    "kind": "abs",
+    "value": 0.01,
+    "raw": "±0.01°"
+   },
+   "fixtures": {
+    "tools/checks/fixtures/b4_synthetic_grade.json": "89d0cb84177573f4"
+   },
+   "code": {
+    "harness": "aa6d183eace9da6d",
+    "impl": "4f3dde03e5d53fb9"
+   },
+   "evidence": {
+    "core_source": "publish/index.html MX_CORE_PY (الشيفرة المشحونة)",
+    "surface": "z = -0.1·x، شبكة ١٠ م × ٥×٥",
+    "flat_aspect_sentinel": -1.0,
+    "flat_slope": 0.0,
+    "formula": "Horn 1981 على جوار ٣×٣، وهي صيغة ArcGIS وQGIS الافتراضية"
+   },
+   "elapsed_s": 0.09
   },
   {
    "id": "B5",
@@ -351,7 +412,7 @@
      "إبقاء الكرة وإعلانها في اللوحة كحدّ معروف (كرة R=6371008.8، خطأ حتى ٠.٣٪) — لا يمسّ الأرقام لكنه لا يمرّ بالفحص."
     ]
    },
-   "elapsed_s": 0.33
+   "elapsed_s": 0.13
   },
   {
    "id": "B9",
@@ -408,7 +469,7 @@
     "why_tolerance": "الصفحة تطبع z بخانتين، فحجم الخانة ٠.٠٠٥ هو أرضية المقارنة لا تسامح مُختار.",
     "not_covered": "موران العالمي وLISA غير موجودين في المنتج، فلم يُفحصا."
    },
-   "elapsed_s": 2.61
+   "elapsed_s": 1.98
   },
   {
    "id": "B11",
