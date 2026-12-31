@@ -1,0 +1,13 @@
+{
+ "slope_deg": 5.710593137499643,
+ "aspect_deg": 90.0,
+ "curvature": 0.0,
+ "volume_m3": 9000.0,
+ "evidence": {
+  "core_source": "publish/index.html MX_CORE_PY (الشيفرة المشحونة)",
+  "surface": "z = -0.1·x، شبكة ١٠ م × ٥×٥",
+  "flat_aspect_sentinel": -1.0,
+  "flat_slope": 0.0,
+  "formula": "Horn 1981 على جوار ٣×٣، وهي صيغة ArcGIS وQGIS الافتراضية"
+ }
+}

@@ -4,12 +4,15 @@
   "product": {
    "kind": "git",
    "repo": "/workspace/repo-fresh",
-   "commit": "b7c62a9"
+   "commit": "9aab0e6"
   },
   "data": {
    "B2": {
     "tools/checks/fixtures/b2_second_giza_2025-06.json": "a8baab91b302676b",
     "tools/checks/fixtures/b2_window_probe.json": "missing"
+   },
+   "B3": {
+    "tools/checks/fixtures/b3_mansoura_2025-07.json": "d61b684d1d57ad53"
    },
    "B8": {
     "tools/checks/fixtures/b8_points.json": "6e1e169266142fe6"
@@ -27,6 +30,10 @@
     "harness": "aa6d183eace9da6d",
     "impl": "97835976f3cdc4b3"
    },
+   "B3": {
+    "harness": "aa6d183eace9da6d",
+    "impl": "e9ee7accf1e6cc50"
+   },
    "B8": {
     "harness": "aa6d183eace9da6d",
     "impl": "d1a548ef1b13f439"
@@ -37,7 +44,7 @@
    }
   },
   "harness": "aa6d183eace9da6d",
-  "at": "2026-12-26T15:02:06+0200"
+  "at": "2026-12-31T12:36:05+0200"
  },
  "results": [
   {
@@ -90,7 +97,7 @@
     "buffer_segments": "default (128 بعد التصحيح؛ كان 64)",
     "note": "نطاق الدائرة 64 ضلعًا: مساحة المضلّع أقل من πr² بنسبة تُقاس لا تُقدَّر"
    },
-   "elapsed_s": 0.06
+   "elapsed_s": 0.76
   },
   {
    "id": "B2",
@@ -182,7 +189,7 @@
      "p10 هو أكبر فرق متبقٍّ (٠.٠٠٧٥)، وسببه هندسة الشبكة وإعادة العيّنات لا قاعدة القناع."
     ]
    },
-   "elapsed_s": 2.25
+   "elapsed_s": 3.24
   },
   {
    "id": "B3",
@@ -191,8 +198,64 @@
    "source": "a stored classification plus ESA WorldCover",
    "tolerance": "±3 نقاط",
    "spec_file": "docs/checks.json",
-   "status": "unimplemented",
-   "why": "لا تنفيذ بعد: tools/checks/impl_b3.py غير موجود"
+   "status": "pass",
+   "ok": true,
+   "metrics": [
+    {
+     "metric": "vegetated_share_pct",
+     "expected": 72.2,
+     "measured": 74.1,
+     "delta": 1.9,
+     "tolerance": "±3 نقاط",
+     "pass": true
+    }
+   ],
+   "tolerance_parsed": {
+    "kind": "abs",
+    "value": 3.0,
+    "raw": "±3 نقاط"
+   },
+   "fixtures": {
+    "tools/checks/fixtures/b3_mansoura_2025-07.json": "d61b684d1d57ad53"
+   },
+   "code": {
+    "harness": "aa6d183eace9da6d",
+    "impl": "e9ee7accf1e6cc50"
+   },
+   "evidence": {
+    "site": {
+     "valid_px": 239098,
+     "ramp_gap": 0,
+     "image_px": [
+      467,
+      512
+     ],
+     "bytes": 117979
+    },
+    "worldcover": {
+     "valid_px": 887400,
+     "veg_px": 640307,
+     "classes": {
+      "10": 23659,
+      "20": 1587,
+      "30": 3142,
+      "40": 582413,
+      "50": 100739,
+      "60": 11072,
+      "80": 135282,
+      "90": 29506
+     },
+     "grid": [
+      900,
+      986
+     ]
+    },
+    "definition_site": "NDVI >= 0.30 من صورة الـWorker الحيّة، يوليو ٢٠٢٥",
+    "definition_expected": "فئات WorldCover النباتية من البكسلات الصالحة، إصدار ٢٠٢١",
+    "caveat": "الإصداران مختلفان (٢٠٢١ مقابل ٢٠٢٥)، فالتغيّر الحقيقي في الغطاء يدخل الفرق",
+    "worker": "https://midex-cdse.ahissen617.workers.dev"
+   },
+   "elapsed_s": 2.7
   },
   {
    "id": "B4",
@@ -288,7 +351,7 @@
      "إبقاء الكرة وإعلانها في اللوحة كحدّ معروف (كرة R=6371008.8، خطأ حتى ٠.٣٪) — لا يمسّ الأرقام لكنه لا يمرّ بالفحص."
     ]
    },
-   "elapsed_s": 0.03
+   "elapsed_s": 0.33
   },
   {
    "id": "B9",
@@ -345,7 +408,7 @@
     "why_tolerance": "الصفحة تطبع z بخانتين، فحجم الخانة ٠.٠٠٥ هو أرضية المقارنة لا تسامح مُختار.",
     "not_covered": "موران العالمي وLISA غير موجودين في المنتج، فلم يُفحصا."
    },
-   "elapsed_s": 0.66
+   "elapsed_s": 2.61
   },
   {
    "id": "B11",

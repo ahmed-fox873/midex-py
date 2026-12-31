@@ -1,0 +1,41 @@
+{
+ "bbox": [
+  30.9,
+  30.5,
+  31.95,
+  31.65
+ ],
+ "month": "2025-07",
+ "threshold": 0.3,
+ "site_share_pct": 74.1,
+ "site_evidence": {
+  "valid_px": 239098,
+  "ramp_gap": 0,
+  "image_px": [
+   467,
+   512
+  ],
+  "bytes": 117979
+ },
+ "worldcover_share_pct": 72.2,
+ "worldcover_evidence": {
+  "valid_px": 887400,
+  "veg_px": 640307,
+  "classes": {
+   "10": 23659,
+   "20": 1587,
+   "30": 3142,
+   "40": 582413,
+   "50": 100739,
+   "60": 11072,
+   "80": 135282,
+   "90": 29506
+  },
+  "grid": [
+   900,
+   986
+  ]
+ },
+ "worldcover_release": "2021",
+ "note": "WorldCover 2021 مقابل قياس 2025: التغيّر الحقيقي داخل الفرق"
+}
