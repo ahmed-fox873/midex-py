@@ -1,7 +1,7 @@
 {
- "generated": "2026-12-31T12:40:48+0200",
+ "generated": "2026-12-31T12:44:10+0200",
  "url": "https://ahmed-fox873.github.io/midex-py/",
- "seed": 13610,
+ "seed": 13814,
  "draws": 3,
  "compared": 3,
  "inconclusive": false,
@@ -9,20 +9,6 @@
  "site_fetch_failed": 0,
  "fail": 0,
  "rows": [
-  {
-   "request": "حول المساجد ٤٠٠ متر في أسوان",
-   "place": "أسوان",
-   "country": "مصر",
-   "family": "buffer",
-   "site_ok": true,
-   "site_text": "21 نطاق عمر بياناتها 1 دقيقة 400 نصف القطر (م) 10.55 كم² إجمالًا (بلا دمج)",
-   "site_subject": 21,
-   "site_anchor": 21,
-   "overpass": 243,
-   "overpass_error": null,
-   "compared_against": "overture:EGY",
-   "verdict": "pass"
-  },
   {
    "request": "حول المساجد ٤٠٠ متر في الدار البيضاء",
    "place": "الدار البيضاء",
@@ -38,15 +24,29 @@
    "verdict": "pass"
   },
   {
-   "request": "حول المساجد ٤٠٠ متر في المنصورة",
-   "place": "المنصورة",
-   "country": "مصر",
+   "request": "حول المساجد ٤٠٠ متر في الخرطوم",
+   "place": "الخرطوم",
+   "country": "السودان",
    "family": "buffer",
    "site_ok": true,
-   "site_text": "14 نطاق عمر بياناتها 1 دقيقة 400 نصف القطر (م) 7.03 كم² إجمالًا (بلا دمج)",
-   "site_subject": 14,
-   "site_anchor": 14,
-   "overpass": 605,
+   "site_text": "577 نطاق عمر بياناتها 2 دقيقة 400 نصف القطر (م) 289.92 كم² إجمالًا (بلا دمج)",
+   "site_subject": 577,
+   "site_anchor": 577,
+   "overpass": 802,
+   "overpass_error": null,
+   "compared_against": "overture:SDN",
+   "verdict": "pass"
+  },
+  {
+   "request": "كثافة الصيدليات في بورسعيد",
+   "place": "بورسعيد",
+   "country": "مصر",
+   "family": "density",
+   "site_ok": true,
+   "site_text": "77 صيدلية عمر بياناتها 15 يومًا 2496.24 كم² (حدود المكان)",
+   "site_subject": 77,
+   "site_anchor": 0,
+   "overpass": 347,
    "overpass_error": null,
    "compared_against": "overture:EGY",
    "verdict": "pass"
