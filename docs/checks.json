@@ -153,6 +153,26 @@
    "source_ar": "المصدر خمسون تكرارًا على المنصة",
    "source": "fifty runs against the bench",
    "tolerance": "خمسون من خمسين"
+  },
+  {
+   "id": "B16",
+   "place_ar": "نطاق بلا معالم، ثلاث حالات",
+   "place_en": "A frame holding no features, three cases",
+   "answer_ar": "لا صفر مطبوع بلا مصدرين: عدد موجب أو تعذّر أو «الإطار لا يحتوي معالم»",
+   "answer_en": "no bare zero: a positive count, an explicit could-not-fetch, or «the frame holds no features»",
+   "source_ar": "سلوك الصفحة الحيّة (CDP)",
+   "source": "the live page's behaviour, driven over CDP",
+   "tolerance": "كل الحالات"
+  },
+  {
+   "id": "B17",
+   "place_ar": "مكان على مضلّع لا يحتويه (المعادي)",
+   "place_en": "A place on a polygon that does not contain it (Maadi)",
+   "answer_ar": "حدود تحتوي المكان (≤ ٦ كم² لحيّ) أو إطار معلن، لا مضلّع في مكان آخر",
+   "answer_en": "a boundary containing the place (≤ 6 km² for a district) or a stated frame, never a polygon elsewhere",
+   "source_ar": "سلوك الصفحة الحيّة (CDP)",
+   "source": "the live page's behaviour, driven over CDP",
+   "tolerance": "كل الحالات"
   }
  ]
 }
